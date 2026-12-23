@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>The Rise</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Appli de musculation et de nutrition en français, pensée pour téléphone, sur fond sombre. On crée ses splits, on note ses séances, on suit ses records et son poids sur des graphes. On note aussi ses repas : recherche d'aliments, scan de code-barres, calories, protéines, lipides, glucides et fibres du jour. Carnet d'entraînement, compteur de calories.">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="The Rise">
+<style>
+/* ===== 1. LE STYLE (couleurs, tailles, cartes) ===== */
+:root{
+  color-scheme:dark;
+  --fond:#000; --carte:#28282bb3; --opaque:#1c1c1e; --creux:#2c2c2e; --trait:#323236;
+  --texte:#fff; --doux:#b6b6be; --bleu:#5cabff; --plein:#0a78ee; --fait:#0d2c4e; --rouge:#ff6b6b;
+  --bas:env(safe-area-inset-bottom,0px); --haut:env(safe-area-inset-top,0px);
+  /* fond.webp (852 × 1846) remplit l'écran : sa largeur, et le décalage pour la centrer en hauteur */
+  --large:max(100vw,46.154lvh); --cale:calc((100lvh - max(216.667vw,100lvh))/2);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--fond)}
+body{margin:0 auto;max-width:520px;min-height:100dvh;color:var(--texte);
+  font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+/* l'image de fond : elle reste en place quand on fait défiler */
+body::before{content:"";position:fixed;z-index:-1;top:0;left:0;right:0;height:100lvh;background:url(fond.webp) center var(--cale)/var(--large) auto no-repeat}
+main{text-shadow:0 0 5px #000,0 0 2px #000}.fort,[aria-pressed=true],.jour.fait b,.bulle.moi{text-shadow:none}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
+:focus-visible{outline:2px solid var(--bleu);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.logo{flex:none;border-radius:12px;display:block}.logo.grand{border-radius:32px;margin:20px auto 0}
+h1{font-size:28px;font-weight:700;line-height:1.15}
+h2{font-size:19px;font-weight:600}
+h3{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.doux{color:var(--doux)} .petit{font-size:14px}
+main{padding:calc(16px + var(--haut)) 16px calc(170px + var(--bas))}
+main.plein{padding-top:0}
+.pile{display:flex;flex-direction:column;gap:12px}
+.ligne{display:flex;align-items:center;gap:12px}
+.pousse{flex:1;min-width:0}
+.section{margin:28px 0 12px;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.carte{background:var(--carte);border-radius:14px;padding:16px}
+.bouton{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;width:100%;padding:8px 16px;
+  border-radius:12px;background:var(--carte);font-weight:600;text-align:center}
+.carte .bouton,.feuille .bouton{background:var(--creux)}
+.gauche{justify-content:flex-start}
+.bouton.fort,.carte .bouton.fort,.feuille .bouton.fort{background:var(--plein);color:#fff}
+.bouton.danger{color:var(--rouge)}
+.bouton:active,.rond:active{filter:brightness(.85)}
+.rond .p{stroke-width:4}
+.rond{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--doux)}
+.lien{color:var(--bleu);font-weight:600;min-height:44px;padding:0 4px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* l'image ronde de l'exercice */
+.dessin{display:block;width:100%;height:100%}
+.rondimg{width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none;background:#f3f6f9}
+.affiche{margin:-12px -16px 16px;background:#f3f6f9;height:260px}
+.nomexo{flex:1;min-width:0;display:flex;align-items:center;gap:14px;min-height:52px;color:var(--bleu);font-size:18px;font-weight:600;overflow-wrap:anywhere}
+.bloc{padding:8px 0 18px}
+.minuteur{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--doux)}
+.minuteur svg{width:22px;height:22px}
+.rang{display:grid;grid-template-columns:52px 1fr 1fr;align-items:center;min-height:48px;margin:0 -16px;padding:0 16px;text-align:center;font-size:17px}
+.rang.deux{grid-template-columns:52px 1fr}.rang.deux span{text-align:left;padding-left:14px}
+.rang:nth-of-type(even),.serie:nth-of-type(odd){background:var(--carte)}
+.rang.tete{min-height:36px;font-size:13px;color:var(--doux);background:none}
+.carte .rang{margin:0 -16px}
+.stats{display:flex;gap:32px;margin:12px 0;padding-bottom:14px;border-bottom:1px solid var(--trait)}
+.stats b{display:block;font-weight:500;font-size:18px}
+.graphe .ligne{min-height:44px}.graphe .grand{font-size:20px;font-weight:600}.bleu{color:var(--bleu)}
+svg.trace{display:block;touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}svg.trace text{fill:var(--doux);font-size:12px;stroke:#000;stroke-width:3px;paint-order:stroke}
+.record{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 0;border-bottom:1px solid var(--trait)}
+.carte .record:last-child{border-bottom:0}
+summary{min-height:52px;display:flex;align-items:center;color:var(--bleu);font-weight:600;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"▾";margin-left:8px}
+.mois{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.jour{min-height:64px;padding-top:6px;border-top:1px solid var(--trait);min-width:0;text-align:center}
+.jour b{display:grid;place-items:center;width:36px;height:36px;margin:0 auto;border-radius:50%;font-weight:500}
+.jour .auj{border:2px solid var(--bleu)}.jour.fait b{background:var(--plein);font-weight:700}.jour.fait .auj{border-color:#fff}
+.jour span{display:block;font-size:11px;color:var(--doux);white-space:nowrap;overflow:hidden;padding:2px 2px 0}
+.semaine{position:sticky;top:calc(61px + var(--haut));z-index:4;background:var(--opaque);border-radius:12px;margin-top:12px;padding:8px 0}
+button.rang{width:calc(100% + 32px)}
+.lignexo{display:flex;align-items:center;gap:14px;margin-top:10px}
+.deuxlignes{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* barre du haut */
+/* elle montre le même morceau d'image que le fond : on ne voit pas de raccord, et rien ne passe à travers */
+.barre{position:sticky;top:0;z-index:5;background:#000 url(fond.webp) center var(--cale)/var(--large) auto no-repeat;margin:0 -16px 12px;padding:calc(8px + var(--haut)) 12px 8px;
+  display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--trait)}
+.barre .bouton{width:auto;min-height:44px;border-radius:22px}
+.barre .rond{background:var(--carte);color:var(--texte)}
+/* onglets du bas */
+#bas{position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px}
+#bas{background:linear-gradient(transparent,#000c 60%);pointer-events:none}
+#bas>*{pointer-events:auto}
+nav{display:grid;grid-template-columns:repeat(4,1fr);margin:0 14px calc(12px + var(--bas));padding:4px;background:#1c1c1eeb;border:1px solid #3a3a3e;border-radius:36px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border-radius:30px;font-size:12px;font-weight:500;min-width:0}
+nav button[aria-current=page]{color:var(--bleu);background:#3a3a3e}
+/* les images des onglets : pâles au repos, vives sur l'onglet ouvert */
+.embleme{display:block;flex:none}.titre{margin-bottom:16px}
+nav .embleme{margin:-3px 0;opacity:.72}nav [aria-current=page] .embleme{opacity:1}
+.bandeau{display:flex;align-items:center;gap:8px;margin:0 8px 8px;padding:8px 8px 8px 16px;background:var(--creux);border:1px solid var(--trait);border-radius:16px;min-height:60px}
+#bas .bandeau:last-child{margin-bottom:calc(8px + var(--bas))}
+.num{font-variant-numeric:tabular-nums}
+.repos{position:relative;overflow:hidden}
+.repos>*{position:relative}
+.repos .jauge{position:absolute;inset:0;background:var(--fait);transform-origin:left}
+.repos .temps{font-size:24px;font-weight:800}
+.repos .bouton{width:auto;min-height:44px;padding:0 12px;background:var(--trait)}
+/* tableau des séries */
+.grille{display:grid;grid-template-columns:44px minmax(0,1fr) 72px 64px 48px;gap:6px;align-items:center}
+.entete{font-size:13px;color:var(--doux);text-align:center;margin-top:4px;padding-bottom:4px}
+.serie{margin:0 -16px;padding:4px 16px;text-align:center}
+.serie.serie.ok{background:var(--fait)}
+.serie input{width:100%;height:44px;border:1px solid transparent;border-radius:10px;background:var(--creux);text-align:center;font-weight:700;font-size:18px}
+.serie.ok input{background:transparent}
+.serie input::placeholder{color:#87919e;font-weight:500}
+.serie .n{height:44px;border-radius:10px;font-weight:800;text-align:center}
+.serie .avant{font-size:14px;color:var(--doux);white-space:nowrap}
+.coche{height:44px;border-radius:10px;background:var(--creux);display:grid;place-items:center;color:var(--doux)}
+.ok .coche{background:var(--plein);color:#fff}
+.t-e{color:#f5b301}.t-d{color:#4cc3ff}.t-x{color:var(--rouge)}
+.champ{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--trait);background:var(--creux);padding:0 14px;font-size:17px}
+label.champnom{display:block;font-size:14px;color:var(--doux);margin-bottom:6px}
+.pas{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.pas b{min-width:24px;text-align:center;font-size:18px}
+.pas .rond{background:var(--creux);color:var(--texte)}
+@media (max-width:400px){.grille{grid-template-columns:40px minmax(0,1fr) 62px 52px 44px}}
+@media (max-width:350px){.grille{gap:4px}.serie .avant{white-space:normal;font-size:12px}}
+/* fenêtres qui montent du bas */
+.voile{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+.feuille{width:100%;max-width:520px;max-height:88dvh;overflow:auto;background:var(--opaque);border-radius:22px 22px 0 0;padding:20px 16px calc(20px + var(--bas))}
+.feuille.haute{height:94dvh;max-height:94dvh;display:flex;flex-direction:column;padding-bottom:0;overflow:hidden}
+.defile{overflow:auto;flex:1;margin:0 -16px;padding:0 16px 20px}
+.puces{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 4px;padding:0 16px 4px;scrollbar-width:none;flex:none}
+.puce{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--creux);font-weight:600;white-space:nowrap}
+.puce[aria-pressed=true]{background:var(--plein);color:#fff}
+.exo{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 0;border-bottom:1px solid var(--trait)}
+.exo[aria-pressed=true]{color:var(--bleu)}
+.pied{padding:12px 0 calc(12px + var(--bas));flex:none}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.chiffres b{display:block;font-size:20px}
+#toast{position:fixed;z-index:40;left:50%;top:calc(16px + var(--haut));transform:translateX(-50%);width:max-content;max-width:90vw;background:var(--texte);color:#000;font-weight:600;padding:12px 18px;border-radius:14px}
+#toast:empty{display:none}
+@media (prefers-reduced-motion:no-preference){.feuille{animation:monte .18s ease-out}@keyframes monte{from{transform:translateY(24px);opacity:.4}}}
+/* programme et coach */
+textarea.champ{display:block;margin-top:8px;padding:12px 14px;resize:none}
+.bulle{background:var(--carte);border-radius:18px;padding:14px 16px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text;scroll-margin-top:80px}.bulle>*+*{margin-top:10px}.bulle.moi{background:var(--plein);color:#fff;align-self:flex-end;max-width:86%;white-space:pre-wrap}
+.astuces{margin:0 0 8px;padding-left:20px}.astuces li{margin-bottom:10px}
+a.bouton{color:#fff;text-decoration:none}
+.envoi{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.45 system-ui,-apple-system,sans-serif;color:var(--doux);margin:0;-webkit-user-select:text;user-select:text}
+/* nutrition */
+.jourbar{margin:12px 0;background:var(--carte);border-radius:14px;padding:2px}.jourbar .pousse{text-align:center;min-height:44px}.jourbar b::first-letter{text-transform:uppercase}
+.macros{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin-top:16px}.macros>span{min-width:0}
+.jaugette{display:block;height:6px;border-radius:3px;background:var(--creux);margin-top:6px;overflow:hidden}.jaugette i{display:block;height:100%;border-radius:3px;background:var(--bleu)}
+.deuxcol{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.repas{margin-top:20px;min-height:48px}.repas h2{font-size:18px}.rond.ajout{background:var(--plein);color:#fff;width:44px;height:44px}
+.carte.liste{padding:4px 16px;margin-top:8px}.liste .record,.exo{overflow-wrap:anywhere}.liste .num,.exo>.num{flex:none}
+.apport{margin-top:16px}.apport b{min-width:52px;text-align:right}
+.pas .champ{min-height:56px}
+.cam{position:relative;margin-top:12px;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:42dvh;width:100%}.cam video{width:100%;height:100%;object-fit:cover;display:block}.cam i{position:absolute;inset:28% 10%;border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 999px #0006}
+</style>
+</head>
+<body>
+<main id="page"></main>
+<div id="bas"></div>
+<div id="fenetre"></div>
+<div id="toast" role="status"></div>
+<input type="file" id="fichier" accept=".csv,.json,text/csv,application/json" hidden>
+<input type="file" id="photo" accept="image/*" capture="environment" hidden>
+
+<script src="aliments.js"></script>
+<script src="produits.js"></script>
+<script src="coach.js"></script>
+<script>
+"use strict";
+/* ===== 2. LA LISTE D'EXERCICES =====
+   Une ligne = identifiant | nom affiché | autres noms possibles (séparés par ;)
+   Les "autres noms" servent à reconnaître les exercices venant de Hevy. */
+const MUSCLES={pec:"Pectoraux",dos:"Dos",epa:"Épaules",tra:"Trapèzes",bic:"Biceps",tri:"Triceps",avb:"Avant-bras",abd:"Abdos",
+ qua:"Quadriceps",isc:"Ischios",fes:"Fessiers",mol:"Mollets",car:"Cardio",aut:"Autres"};
+const LISTE={
+pec:`dc-barre|Développé couché (barre)|
+dc-halteres|Développé couché (haltères)|Développé Couché (Haltère)
+dc-smith|Développé couché (Smith)|Développé Couché (Smith Machine)
+dc-poulie|Développé couché (poulie)|
+dc-serre|Développé couché prise serrée|Développé Couché - Prise Serrée (Barre)
+di-barre|Développé incliné (barre)|Développé Couché Incliné (Barre)
+di-halteres|Développé incliné (haltères)|Développé Couché Incliné (Haltère)
+di-machine|Développé incliné (machine)|Chest Press Incliné (Machine)
+dd-barre|Développé décliné (barre)|Développé Couché Décliné (Barre)
+dd-machine|Développé décliné (machine)|Développé Couché Décliné (Machine)
+chest-press|Développé assis (machine)|Chest Press (Machine)
+chest-conv|Développé convergent (machine)|Chest Press Convergent (Machine)
+ecarte-machine|Écarté (machine)|
+pec-deck|Pec deck|Butterfly (Pec Deck)
+ecarte-poulie|Écarté à la poulie|Écarté (Poulie);Croisé Poulie
+ecarte-halteres|Écarté couché (haltères)|Écarté (Haltère)
+pompes|Pompes|
+dips-pec|Dips buste penché|Dips (Pectoraux)`,
+dos:`tirage-poitrine|Tirage poitrine (poulie)|
+tirage-poitrine-m|Tirage poitrine (machine)|
+tirage-serre|Tirage poitrine prise serrée|Tirage Poitrine - Prise Serrée (Poulie)
+tirage-conv|Tirage convergent (machine)|Tirage Machine Convergente
+traction-machine|Tirage vertical (machine)|Traction verticale (machine)
+rowing-v|Rowing assis prise en V (poulie)|Rowing Poulie Assis - Prise en V;Tirage assis à la poulie - prise en V (poulie)
+rowing-assis|Rowing assis (poulie)|Rowing Poulie Assis
+rowing-machine|Rowing assis (machine)|
+rowing-barre|Rowing penché (barre)|
+rowing-halteres|Rowing penché (haltères)|Rowing Penché (Haltère)
+rowing-1bras|Rowing un bras (haltère)|Rowing Haltère
+rowing-tbar|Rowing T-bar|
+traction|Traction pronation|Traction
+traction-assist|Traction assistée|Traction (Assistée)
+traction-sup|Traction supination|
+traction-sup-assist|Traction supination assistée|Traction Supination (Assisté)
+pullover|Pull-over bras tendus (poulie)|
+souleve|Soulevé de terre (barre)|
+rack-pull|Rack pull|
+lombaires|Extension lombaire|Extension Dos (Hyperextension)
+lombaires-lest|Extension lombaire lestée|Extension Dos (Hyperextension Lestée)`,
+epa:`elev-lat|Élévation latérale (haltères)|Élévation Latérale (Haltère)
+elev-lat-poulie|Élévation latérale (poulie)|
+elev-lat-machine|Élévation latérale (machine)|
+epaules-machine|Développé épaules assis (machine)|Presse Épaules Assis (Machine)
+epaules-disques|Développé épaules (machine à disques)|Presse épaules (machine à plaques)
+epaules-halteres|Développé épaules (haltères)|Développé Épaules (Haltère)
+militaire|Développé militaire (barre)|
+arnold|Développé Arnold (haltères)|Développé Arnold (Haltère)
+elev-front|Élévation frontale (haltères)|Élévation Frontale (Haltère)
+elev-front-poulie|Élévation frontale (poulie)|
+face-pull|Tirage vers le visage (poulie)|Tirage vers le Visage;Tirage vers Visage;Face Pull
+oiseau-machine|Oiseau (machine)|
+oiseau-halteres|Oiseau (haltères)|Oiseau (Haltère)
+oiseau-penche|Oiseau penché (haltères)|Oiseau Penché (Haltère)
+oiseau-poulie|Oiseau un bras (poulie)|`,
+tra:`shrug-halteres|Shrug (haltères)|Shrug (Haltère)
+shrug-barre|Shrug (barre)|
+shrug-machine|Shrug (machine)|
+tirage-menton|Tirage menton (poulie)|Rowing Debout (Poulie)
+tirage-menton-b|Tirage menton (barre)|Rowing Debout (Barre)`,
+bic:`curl-halteres|Curl biceps (haltères)|Curl Biceps (Haltère)
+curl-barre|Curl biceps (barre)|
+curl-ez|Curl biceps (barre EZ)|
+curl-poulie|Curl biceps (poulie)|
+curl-machine|Curl biceps (machine)|
+marteau|Curl marteau (haltères)|Curl Marteau (Haltère)
+marteau-poulie|Curl marteau (poulie)|
+pupitre-machine|Curl pupitre (machine)|
+pupitre-barre|Curl pupitre (barre)|
+curl-incline|Curl incliné assis (haltères)|Curl Incliné Assis (Haltère)
+curl-concentre|Curl concentré|`,
+tri:`tri-corde|Extension triceps à la corde|Extension Triceps Corde
+tri-poulie-haute|Extension triceps poulie haute|
+tri-poulie|Extension triceps (poulie)|
+tri-tete-poulie|Extension triceps au-dessus de la tête (poulie)|Extension des triceps au-dessus de la tête (câble)
+tri-haltere|Extension triceps (haltère)|
+barre-front|Barre au front|
+dips-machine|Dips assis (machine)|Machine Dips Assis
+dips|Dips|Dips (Triceps)
+dips-banc|Dips sur banc|Dips Banc
+jm|Développé JM (barre)|
+kickback|Kickback triceps (haltère)|`,
+avb:`poignet-assis|Curl poignets paumes en haut, assis|Curl Poignets Paumes vers le Haut Assis
+poignet-dos|Curl poignets derrière le dos (barre)|Curl Poignet Arrière Debout (Barre)
+poignet-ext|Extension poignets assis (barre)|
+zottman|Curl Zottman (haltères)|Curl Zottman (Haltère)
+curl-inverse|Curl inversé (poulie)|
+curl-inverse-b|Curl inversé (barre)|
+rouleau|Rouleau de poignet|
+fermier|Marche du fermier|`,
+abd:`crunch|Crunch|
+crunch-machine|Crunch (machine)|
+crunch-poulie|Crunch à genoux (poulie)|Crunch (Poulie)
+releve-jambes|Relevé de jambes suspendu|
+releve-genoux|Relevé de genoux suspendu|
+gainage|Gainage (planche)|Planche|d
+russian|Rotation russe|Russian Twist
+roue|Roue abdominale|`,
+qua:`presse|Presse à cuisses|
+presse-h|Presse à cuisses horizontale|Presse à Cuisses Horizontal
+leg-ext|Extension jambes (machine)|Extension Jambes
+squat|Squat (barre)|
+squat-smith|Squat (Smith)|Squat (Smith Machine)
+hack|Hack squat (machine)|
+goblet|Squat gobelet|
+fentes|Fentes (haltères)|Fente (Haltère)
+bulgare|Squat bulgare|`,
+isc:`leg-curl-assis|Leg curl assis (machine)|Leg Curl Assis
+leg-curl-allonge|Leg curl allongé (machine)|Leg Curl Allongé
+sdt-roumain|Soulevé de terre roumain (barre)|
+sdt-roumain-h|Soulevé de terre roumain (haltères)|Soulevé de Terre Roumain (Haltère)`,
+fes:`hip-thrust|Hip thrust (barre)|
+hip-machine|Hip thrust (machine)|
+abduction|Abduction hanche (machine)|Abduction Hanche
+adduction|Adduction hanche (machine)|Adduction Hanche
+kick-fessier|Extension hanche (poulie)|`,
+mol:`mollets-assis|Extension mollets assis|
+mollets-debout|Extension mollets debout|
+mollets-presse|Mollets à la presse|Presse Mollets (Machine)`,
+car:`echauffement|Échauffement||d
+marche|Marche||d
+tapis|Course (tapis)|Tapis de Course|d
+velo|Vélo||d
+elliptique|Vélo elliptique|Elliptique|d
+rameur|Rameur||d
+escalier|Escalier (machine)||d
+corde|Corde à sauter||d`};
+const norme=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const BASE=[],ALIAS=new Map();
+for(const m in LISTE)for(const l of LISTE[m].split("\n")){
+  const [id,nom,autres="",type=""]=l.split("|");
+  BASE.push({id,nom,m,duree:type==="d"});
+  for(const n of [nom,...autres.split(";")])if(n)ALIAS.set(norme(n),id);
+}
+
+/* ===== LES DESSINS =====
+   Un petit mannequin dessiné par le code. Une pose = la position de :
+   tête, épaule, bassin, genou, pied, coude, main (puis, si besoin, l'autre jambe et l'autre bras).
+   De côté : le corps regarde à droite. De face : tout est symétrique. */
+const POSES={
+ couche:"19,59 31,61 58,62 76,50 80,80 40,46 33,28|banc",
+ decline:"19,72 30,66 57,53 78,50 86,68 38,48 31,32|bancd",
+ incline:"27,31 34,43 54,66 75,60 78,84 47,38 44,19|banci",
+ pousse:"36,22 36,36 38,66 61,64 61,88 48,48 66,38|siege",
+ serre:"36,22 36,36 38,66 61,64 61,88 50,38 66,36|siege",
+ pompes:"17,45 28,50 57,61 74,68 89,77 18,64 28,79|sol",
+ dips:"52,20 48,33 46,60 58,74 44,86 34,43 46,56|barres",
+ dipsassis:"40,20 38,34 38,66 61,64 61,88 26,48 44,60|siege",
+ tirage:"44,30 41,43 38,70 61,66 61,90 57,31 52,13|siegeb",
+ rowing:"41,24 38,38 36,68 58,60 80,72 40,57 57,52|assise",
+ penche:"73,32 61,39 33,49 45,68 36,90 57,54 61,67|sol",
+ unbras:"73,34 61,40 33,48 38,69 34,90 48,34 50,50|bancp",
+ terre:"71,33 59,40 32,55 50,68 42,90 60,56 61,72|sol",
+ traction:"52,24 48,36 46,62 52,78 40,88 62,26 54,10|barrehaut",
+ pullover:"47,20 43,34 38,60 43,75 38,92 58,40 74,48|",
+ lombaires:"19,42 30,47 54,54 71,66 87,80 38,57 27,58|lomb",
+ epaules:"40,24 39,37 39,67 62,65 62,89 53,37 47,16|siege",
+ frontale:"44,18 42,32 42,58 44,74 42,92 58,33 75,31|",
+ visage:"42,20 40,34 38,60 43,75 38,92 48,46 59,24|",
+ oiseau:"73,34 61,41 33,49 45,68 36,90 57,27 47,18|sol",
+ curl:"44,18 42,32 42,58 44,74 42,92 43,50 60,39|",
+ pupitre:"40,22 38,37 32,68 56,66 56,90 58,53 68,34|pupitre",
+ curlincline:"25,27 31,39 50,66 72,62 74,86 30,58 48,56|banci",
+ concentre:"52,26 43,37 30,66 57,64 58,90 52,58 60,42|tabouret",
+ bas:"46,18 42,32 40,58 44,74 40,92 42,50 60,57|",
+ tete:"46,24 42,37 38,62 52,74 40,92 56,20 72,12|",
+ front:"19,59 31,61 58,62 76,50 80,80 33,39 15,42|banc",
+ dipsbanc:"42,26 38,39 42,66 64,64 82,86 25,46 27,62|bancderriere",
+ kickback:"73,34 61,40 33,49 45,68 36,90 42,37 25,45|sol",
+ poignets:"51,24 42,36 30,66 59,64 59,90 49,58 70,59|tabouret",
+ derriere:"46,18 43,32 43,58 44,74 42,92 35,48 31,63|",
+ rouleau:"44,18 42,32 42,58 44,74 42,92 55,38 70,37|",
+ marche:"48,16 46,30 46,57 58,72 62,91 34,42 42,55 38,73 25,87 58,42 66,34|sol",
+ course:"54,14 49,28 44,54 62,62 56,81 34,38 40,53 38,72 18,72 62,40 74,32|tapis",
+ crunch:"29,51 36,64 57,76 72,54 85,78 45,50 34,46|sol",
+ jambes:"52,24 48,36 46,62 66,58 87,56 58,24 54,10|barrehaut",
+ genoux:"52,24 48,36 46,62 66,55 62,76 58,24 54,10|barrehaut",
+ gainage:"15,52 26,57 55,62 73,68 90,77 27,76 43,77|sol",
+ russe:"38,28 36,42 48,72 70,54 86,66 46,56 60,50|sol",
+ roue:"33,45 41,52 66,50 72,76 90,77 28,62 18,72|roue",
+ presse:"17,48 26,58 43,75 52,47 72,34 34,72 45,80|presse",
+ presseh:"22,34 24,47 30,72 50,50 73,56 34,62 40,74|presseh",
+ extension:"36,22 36,36 38,64 62,62 86,56 32,50 42,62|siegeext",
+ legcurl:"36,22 36,36 38,62 63,60 53,82 32,50 42,62|siegecurl",
+ legcurlc:"14,53 26,56 53,58 74,60 72,36 24,70 16,68|bancl",
+ squat:"58,24 50,35 32,60 57,62 47,90 40,48 47,34|sol",
+ gobelet:"52,24 46,36 32,62 57,63 47,90 52,52 59,40|sol",
+ fente:"48,16 46,30 46,58 68,66 66,90 45,45 47,60 40,80 22,88|sol",
+ hanche:"20,43 31,50 58,51 76,56 74,86 42,62 54,50|bancdos",
+ kick:"52,18 47,32 41,58 43,75 41,92 60,44 72,46 27,72 12,78|",
+ molassis:"38,20 37,34 38,62 64,60 60,84 48,48 60,54|siegemol",
+ moldebout:"47,14 45,28 45,54 46,70 43,87 54,40 58,28|marchepied",
+ velo:"62,22 52,34 32,54 54,60 47,80 60,46 73,45|velo",
+ rameur:"36,26 34,40 32,68 54,54 72,72 48,48 63,50|rameur",
+ escalier:"52,14 48,28 44,54 63,56 60,75 56,42 68,42 42,74 40,92|marches",
+ // de face : tête, épaule, bassin, genou, pied, coude, main (côté droit de l'image, l'autre est copié)
+ Fbras:"50,17 61,31 55,58 57,75 58,92 76,31 90,30|",
+ Fbas:"50,17 61,31 55,58 57,75 58,92 67,45 67,59|",
+ Fmenton:"50,17 61,32 55,58 57,75 58,92 77,31 60,41|",
+ Fecarte:"50,20 61,35 56,64 66,72 66,90 78,36 80,20|Fsiege",
+ Fouvre:"50,18 61,32 56,58 80,64 82,86 67,46 62,58|Fsiege",
+ Fferme:"50,18 61,32 56,58 64,66 64,88 67,46 62,58|Fsiege",
+ Fpoulie:"50,17 61,32 55,58 57,75 58,92 74,40 64,52|",
+ Fcorde:"50,18 61,32 55,58 58,72 56,86 68,45 78,52|Fcorde"};
+/* pose et matériel de chaque exercice : b barre, h haltères, c:x,y câble venant de ce point, m machine */
+const IMAGES={"dc-barre":"couche b","dc-halteres":"couche h","dc-smith":"couche b","dc-poulie":"couche c:33,92","dc-serre":"couche b","di-barre":"incline b","di-halteres":"incline h","di-machine":"incline m","dd-barre":"decline b","dd-machine":"decline m",
+"chest-press":"pousse m","chest-conv":"pousse m","ecarte-machine":"Fecarte m","pec-deck":"Fecarte m","ecarte-poulie":"Fpoulie c:94,8","ecarte-halteres":"couche h","pompes":"pompes","dips-pec":"dips",
+"tirage-poitrine":"tirage c:52,2","tirage-poitrine-m":"tirage m","tirage-serre":"tirage c:52,2","tirage-conv":"tirage m","traction-machine":"tirage m","rowing-v":"rowing c:94,52","rowing-assis":"rowing c:94,52","rowing-machine":"rowing m","rowing-barre":"penche b","rowing-halteres":"penche h","rowing-1bras":"unbras h","rowing-tbar":"penche b","traction":"traction","traction-assist":"traction","traction-sup":"traction","traction-sup-assist":"traction","pullover":"pullover c:92,8","souleve":"terre b","rack-pull":"terre b","lombaires":"lombaires","lombaires-lest":"lombaires p",
+"elev-lat":"Fbras h","elev-lat-poulie":"Fbras c:50,92","elev-lat-machine":"Fbras m","epaules-machine":"epaules m","epaules-disques":"epaules b","epaules-halteres":"epaules h","militaire":"epaules b","arnold":"epaules h","elev-front":"frontale h","elev-front-poulie":"frontale c:16,92","face-pull":"visage c:93,20","oiseau-machine":"Fecarte m","oiseau-halteres":"oiseau h","oiseau-penche":"oiseau h","oiseau-poulie":"oiseau c:92,88",
+"shrug-halteres":"Fbas h","shrug-barre":"Fbas b","shrug-machine":"Fbas m","tirage-menton":"Fmenton c:50,94","tirage-menton-b":"Fmenton b",
+"curl-halteres":"curl h","curl-barre":"curl b","curl-ez":"curl b","curl-poulie":"curl c:84,92","curl-machine":"pupitre m","marteau":"curl v","marteau-poulie":"curl c:84,92","pupitre-machine":"pupitre m","pupitre-barre":"pupitre b","curl-incline":"curlincline h","curl-concentre":"concentre h",
+"tri-corde":"bas r:70,6","tri-poulie-haute":"bas c:70,6","tri-poulie":"bas c:70,6","tri-tete-poulie":"tete c:10,50","tri-haltere":"epaules h","barre-front":"front b","dips-machine":"dipsassis m","dips":"dips","dips-banc":"dipsbanc","jm":"front b","kickback":"kickback h",
+"poignet-assis":"poignets h","poignet-dos":"derriere b","poignet-ext":"poignets b","zottman":"curl h","curl-inverse":"curl c:84,92","curl-inverse-b":"curl b","rouleau":"rouleau r:70,72","fermier":"Fbas h",
+"crunch":"crunch","crunch-machine":"pupitre m","crunch-poulie":"tete c:88,6","releve-jambes":"jambes","releve-genoux":"genoux","gainage":"gainage","russian":"russe p","roue":"roue",
+"presse":"presse","presse-h":"presseh","leg-ext":"extension","squat":"squat b","squat-smith":"squat b","hack":"squat m","goblet":"gobelet v","fentes":"fente h","bulgare":"fente h","leg-curl-assis":"legcurl","leg-curl-allonge":"legcurlc","sdt-roumain":"terre b","sdt-roumain-h":"terre h",
+"hip-thrust":"hanche b","hip-machine":"hanche m","abduction":"Fouvre","adduction":"Fferme","kick-fessier":"kick","mollets-assis":"molassis","mollets-debout":"moldebout","mollets-presse":"presse",
+"echauffement":"course","marche":"marche","tapis":"course","velo":"velo","elliptique":"marche","rameur":"rameur c:94,50","escalier":"escalier","corde":"Fcorde"};
+const PAR_MUSCLE={pec:"couche b",dos:"tirage c:52,2",epa:"Fbras h",tra:"Fbas h",bic:"curl h",tri:"bas c:70,6",avb:"poignets h",abd:"crunch",qua:"extension",isc:"legcurl",fes:"hanche b",mol:"moldebout",car:"course",aut:"Fbas"};
+const DECORS=(()=>{const t=(d,w=3)=>`<path d="${d}" stroke-width="${w}"/>`,s=(d,w=6)=>`<path d="${d}" stroke="#39424d" stroke-width="${w}"/>`,pieds=t("M30 80v12M30 92h16");return{
+ "":"",sol:t("M8 94h84",2),banc:s("M13 71h50")+t("M20 74v18M56 74v18"),bancd:s("M14 82L60 63")+t("M24 80v12M54 68v24"),banci:s("M22 42L50 74M50 75h16")+t("M34 60v32M60 78v14"),
+ siege:s("M27 30v44M27 75h26")+t("M38 78v14M28 93h24"),siegeb:s("M27 79h26")+t("M39 82v12M61 56h10",4),assise:s("M22 78h30")+t("M36 80v13M82 62v20",4),barres:t("M34 58h26M40 58v36M58 58v36"),
+ bancp:s("M52 72h36")+t("M58 74v20M82 74v20"),barrehaut:t("M30 9h48M34 9V2M74 9V2",4),lomb:s("M44 64l18 6",8)+t("M56 70v24M84 86h10M40 94h50"),pupitre:s("M50 50l14 12M22 78h22")+t("M58 62v30M33 80v12"),
+ tabouret:s("M18 76h26")+t("M30 78v16"),bancderriere:s("M10 66h22")+t("M14 68v26M28 68v26"),tapis:t("M8 94h80M86 94V46h-8",4),roue:t("M8 82h84",2)+`<circle cx="17" cy="74" r="7" fill="#39424d"/>`,
+ presse:s("M12 56l24 28M36 86h16")+s("M62 24l22 18",5)+t("M40 88h50L78 36"),presseh:s("M16 40l6 40M22 80h20")+s("M78 42v28",5)+t("M30 82v10M78 70v22M30 92h50"),
+ siegeext:s("M27 30v42M27 73h28")+t("M40 76v17M58 74l24-10",3)+`<circle cx="86" cy="62" r="4" fill="#39424d"/>`,siegecurl:s("M27 30v42M27 72h28")+t("M40 75v18M64 60L50 88",3)+`<circle cx="47" cy="84" r="4" fill="#39424d"/>`,
+ bancl:s("M12 67h54")+t("M22 70v22M58 70v22M74 62V42")+`<circle cx="77" cy="36" r="4" fill="#39424d"/>`,bancdos:s("M12 62h22",7)+t("M16 66v26M30 66v26M8 94h84"),siegemol:s("M24 74h26")+s("M56 50h20",6)+t("M37 76v18M56 92h16M76 50v42"),
+ marchepied:s("M38 93h24",6)+t("M60 27h12",4),velo:`<circle cx="24" cy="82" r="11" stroke-width="3"/><circle cx="76" cy="82" r="11" stroke-width="3"/>`+t("M24 82l10-22M34 62h28L50 82zM76 82L70 46")+s("M26 59h14",4),
+ rameur:t("M12 84h80M90 84V46")+s("M24 77h18",5),marches:t("M30 94h14V79h20V64h20v30"),Fsiege:s("M36 68h28",8)+t("M50 70v24M38 94h24"),Fcorde:`<path d="M22 52C-6 110 106 110 78 52M22 52C0-14 100-14 78 52" stroke-width="2"/>`}})();
+function dessin(id,m){
+  const [nom,mat=""]=(IMAGES[id]||PAR_MUSCLE[m]||PAR_MUSCLE.aut).split(" "),[pts,decor]=POSES[nom].split("|");
+  const P=pts.split(" ").map(p=>p.split(",").map(Number)),[t,s,p,k,f,e,h]=P,face=nom[0]==="F";
+  const L=(a,b,w,c)=>`<path d="M${a}L${b}" stroke="${c}" stroke-width="${w}"/>`,mir=([x,y])=>[100-x,y];
+  const C="#c3ccd6",O="#8b97a5",N="#262d36",M="#0a78ee";
+  // un trait posé sur un côté du membre : c'est le muscle coloré
+  const mus=(a,b,cote,d,w,u=.2,v=.8)=>{const X=b[0]-a[0],Y=b[1]-a[1],n=Math.hypot(X,Y)||1,q=i=>[a[0]+X*i-Y/n*d*cote,a[1]+Y*i+X/n*d*cote].map(z=>+z.toFixed(1));return L(q(u),q(v),w,M)};
+  const bras=(s,e,h,c)=>L(s,e,8,c)+L(e,h,6,c),jambe=(p,k,f,c)=>L(p,k,11,c)+L(k,f,7.500,c)+L(p,p.map((z,i)=>z+(k[i]-z)*.55),12,N)+L(f,face?f:[f[0]+(nom==="legcurlc"?0:5),f[1]],5,c);
+  let arriere="",corps="",dev="";
+  if(face){const cote=(s,p,k,f,e,h,r)=>{corps+=jambe(p,k,f,C);dev+=L(s,e,10,O)+L(e,h,8,O)+bras(s,e,h,C);
+      if(m==="epa")dev+=`<circle cx="${s[0]}" cy="${s[1]}" r="5.500" fill="${M}"/>`;if(m==="tra")dev+=L([50+(s[0]-50)*.25,24],[50+(s[0]-50)*.75,29],5,M);
+      if(m==="pec")dev+=L([50+(s[0]-50)*.35,s[1]+7],[50+(s[0]-50)*.65,s[1]+6],8,M);if(m==="avb")dev+=mus(e,h,0,0,5);if(m==="fes")dev+=mus(p,k,0,0,7,0,.45);if(m==="bic")dev+=mus(s,e,0,0,6)};
+    corps+=`<path d="M${s}L${mir(s)}L${mir(p)}L${p}Z" fill="${C}" stroke="${C}" stroke-width="7"/>`+L([50,24],[50,30],6,C);
+    cote(s,p,k,f,e,h);cote(...[s,p,k,f,e,h].map(mir));
+  }else{
+    if(P[7])arriere+=jambe(p,P[7],P[8],O);if(P[9])arriere+=bras(s,P[9],P[10],O);
+    corps+=L(s,p,15,C)+L(t,s,6,C)+jambe(p,k,f,C);
+    if(m==="pec")dev+=mus(s,p,-1,4,8,.1,.38);if(m==="dos")dev+=mus(s,p,1,4,8,.08,.62);if(m==="abd")dev+=mus(s,p,-1,4,7,.4,.82);if(m==="fes")dev+=mus(s,p,1,4,10,.92,1.02);
+    if(m==="qua")dev+=mus(p,k,-1,2.500,6,.45,.9);if(m==="isc")dev+=mus(p,k,1,2.500,6,.3,.85);if(m==="mol")dev+=mus(k,f,1,1.500,5.500,.15,.55);
+    dev+=L(s,e,10,O)+L(e,h,8,O)+bras(s,e,h,C);
+    if(m==="tra")dev+=mus(t,s,1,2,6,.5,1);if(m==="epa")dev+=`<circle cx="${s[0]}" cy="${s[1]}" r="5.500" fill="${M}"/>`;
+    if(m==="bic")dev+=mus(s,e,-1,1.500,5.500);if(m==="tri")dev+=mus(s,e,1,1.500,5.500);if(m==="avb")dev+=mus(e,h,0,0,5,.05,.75);
+  }
+  const tete=`<circle cx="${t[0]}" cy="${t[1]}" r="7.500" fill="${C}"/>`;
+  // le matériel tenu dans la main
+  const mains=face?[h,mir(h)]:[h];let outil="",cable="";
+  const rond=([x,y],r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#171c22"/><circle cx="${x}" cy="${y}" r="${r*.6}" stroke="#56616e" stroke-width="1.500"/><circle cx="${x}" cy="${y}" r="2" fill="#dfe5eb"/>`;
+  if(mat==="b")outil=face?L([12,h[1]],[88,h[1]],2.500,"#56616e")+[14,86].map(x=>L([x,h[1]-8],[x,h[1]+8],6,"#171c22")).join(""):rond(nom==="hanche"?[56,42]:h,nom==="squat"||nom==="epaules"?10:11);
+  if(mat==="h")outil=mains.map(([x,y])=>L([x-6,y],[x+6,y],3,"#56616e")+L([x-6,y-3],[x-6,y+3],5,"#171c22")+L([x+6,y-3],[x+6,y+3],5,"#171c22")).join("");
+  if(mat==="v")outil=L([h[0],h[1]-6],[h[0],h[1]+6],3,"#56616e")+[-6,6].map(d=>L([h[0]-3,h[1]+d],[h[0]+3,h[1]+d],5,"#171c22")).join("");
+  if(mat==="p")outil=rond(h,8);
+  if(mat==="m")outil=mains.map(([x,y])=>L([x-1,y-6],[x+1,y+6],4.500,"#39424d")).join("")+(face||nom==="squat"?"":L(h,[Math.min(94,h[0]+16),h[1]<30?5:h[1]-12],3,"#56616e")+L([94,6],[94,94],4,"#8b97a5"));
+  const c=mat.match(/^[cr]:(\d+),(\d+)/);
+  if(c){const o=[+c[1],+c[2]];cable=mains.map(q=>L(o[0]>50&&face&&q[0]<50?mir(o):o,q,1.800,"#39424d")).join("");outil=mains.map(([x,y])=>mat[0]==="r"?L([x,y-2],[x+3,y+8],3,"#171c22")+L([x,y-2],[x-3,y+8],3,"#171c22"):L([x-3,y-3],[x+3,y+3],4,"#171c22")).join("");
+    if(o[0]>60&&o[0]<96&&!face)cable+=L([94,4],[94,94],4,"#8b97a5")+(o[1]<12?L([o[0],4],[94,4],3,"#8b97a5"):"")}
+  return `<svg class="dessin" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect width="100" height="100" fill="#f3f6f9"/><g stroke="#8b97a5">${DECORS[decor]}</g>${cable}${arriere}${corps}${tete}${dev}${outil}</svg>`;
+}
+
+/* Mes 4 splits, comme dans Hevy : [exercice, échauffements, séries, dropsets, repos en secondes] */
+const MES_SPLITS=[];
+const mesSplits=()=>MES_SPLITS.map(([nom,l])=>({id:neuf(),nom,exos:l.map(([e,ech,n,d=0,r])=>({e,ech,n,d,...(r?{r}:{})}))}));
+
+/* ===== 3. LES DONNÉES (gardées dans le navigateur) ===== */
+// L'appli s'appelait « Fonte » : on garde ces noms de rangement, sinon les données déjà notées disparaîtraient.
+const CLE="fonte.donnees",CLE_S="fonte.seance";
+const vide=()=>({v:1,exosPerso:[],splits:[],seances:[],poids:[],repas:[],aliments:{},plats:[],pas:[],ecarts:[],reglages:{repos:120}});
+let db=vide(),cours=null;
+const formatOk=d=>d&&d.v===1&&["exosPerso","splits","seances"].every(k=>Array.isArray(d[k]))&&d.reglages;
+// les données d'avant les étapes 2 et 4 n'ont ni poids ni repas
+function completer(d){for(const k of["poids","repas","plats","pas","ecarts"])if(!Array.isArray(d[k]))d[k]=[];const butOk=b=>!!b&&nombresOk(b,["kcal","p","l","g","f"])&&b.kcal>0;d.ecarts=d.ecarts.filter(x=>x&&[x.du,x.au].every(j=>/^\d{4}-\d\d-\d\d$/.test(j))&&butOk(x.but));if(d.reglages.but&&!butOk(d.reglages.but))delete d.reglages.but;d.pas=d.pas.filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.j)&&Number.isFinite(x.n));for(const k of["moi","bot"])if(d.reglages[k]!=null&&typeof d.reglages[k]!=="string")delete d.reglages[k];if(d.reglages.bot&&!/^https:\/\/claude\.ai\/project\/[\w-]+$/.test(d.reglages.bot))delete d.reglages.bot;if(!d.aliments||typeof d.aliments!=="object"||Array.isArray(d.aliments))d.aliments={};if(!progOk(d.programme))d.programme=null;const c=d.programme?.coach;if(c&&!(Number.isFinite(c.t)&&(c.kcal==null||Number.isFinite(c.kcal))&&Array.isArray(c.semaine)&&c.semaine.every(x=>typeof x==="string")&&Array.isArray(c.repas)&&c.repas.every(x=>x&&typeof x.quoi==="string"&&typeof x.moment==="string")))delete d.programme.coach;return d}
+// un programme abîmé est ignoré, le reste des données est gardé
+const nombresOk=(o,l)=>l.every(k=>Number.isFinite(o[k])),progOk=p=>!!p&&["perte","maintien","prise"].includes(p.but)&&["h","f"].includes(p.sexe)&&nombresOk(p,["age","taille","sem","t0","kg0","cible","voulu"])&&(p.gras==null||Number.isFinite(p.gras))&&(p.semaines==null||Number.isFinite(p.semaines))&&Array.isArray(p.etapes)&&p.etapes.length>0&&p.etapes.every(e=>e&&nombresOk(e,["t","kcal","pas","kg"]))
+function charger(){
+  const brut=localStorage.getItem(CLE);
+  if(brut){
+    let d=null;try{d=JSON.parse(brut)}catch{}
+    if(formatOk(d))db=d;else localStorage.setItem(CLE+".abime",brut); // on garde une copie, au cas où
+  }else db=vide();
+  completer(db);
+  try{cours=JSON.parse(localStorage.getItem(CLE_S))}catch{cours=null}
+}
+function ecrire(cle,val){try{localStorage.setItem(cle,JSON.stringify(val));return true}
+  catch{toast("Enregistrement impossible : mémoire du navigateur pleine ou bloquée");return false}}
+const sauver=()=>ecrire(CLE,db);
+const sauverCours=()=>cours?ecrire(CLE_S,cours):(()=>{try{localStorage.removeItem(CLE_S)}catch{}})();
+const neuf=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const tousExos=()=>[...BASE,...db.exosPerso];
+const exo=id=>BASE.find(e=>e.id===id)||db.exosPerso.find(e=>e.id===id)||{id,nom:"Exercice supprimé",m:"aut"};
+
+/* ===== 4. PETITS OUTILS ===== */
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const lire=t=>{const s=String(t??"").replace(/\s/g,"").replace(",",".");if(!s)return null;const n=Number(s);return Number.isFinite(n)&&n>=0?n:null};
+const nb=n=>n==null?"–":n.toLocaleString("fr-FR",{maximumFractionDigits:2});
+const pl=(n,mot)=>nb(n)+" "+mot+(n>1?"s":"");
+const mmss=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=String(s%60).padStart(2,"0");return h?`${h}:${String(m).padStart(2,"0")}:${r}`:`${m}:${r}`};
+const duree=ms=>{const m=Math.round(ms/6e4);return m<60?m+" min":Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")};
+const jour=t=>new Date(t).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+const TRACES={droite:"M9 5l7 7-7 7",chrono:"M12 21a8 8 0 100-16 8 8 0 000 16M12 13l3-3M9.500 2h5",liste:"M8 5H6v16h12V5h-2M9 3h6v4H9zM9 12h6M9 16h6",plus:"M12 5v14M5 12h14",moins:"M5 12h14",fermer:"M6 6l12 12M18 6L6 18",retour:"M15 5l-7 7 7 7",bas:"M5 9l7 7 7-7",haut:"M5 15l7-7 7 7",
+ coche:"M5 12.5l4.5 4.5L19 7.5",points:"M5 12h.01M12 12h.01M19 12h.01",
+ reglage:"M4 7h9M19 7h1M4 17h1M11 17h9M13 7a3 3 0 106 0 3 3 0 00-6 0M5 17a3 3 0 106 0 3 3 0 00-6 0",loupe:"M11 18a7 7 0 100-14 7 7 0 000 14zM16 16l5 5",code:"M3 8V5a1 1 0 011-1h3M17 4h3a1 1 0 011 1v3M21 16v3a1 1 0 01-1 1h-3M7 20H4a1 1 0 01-1-1v-3M7.500 8v8M11 8v8M13.500 8v8M16.500 8v8",};
+const ico=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path class="${n==="points"?"p":""}" d="${TRACES[n]}"/></svg>`;
+const rond=(n,a,nom,x="")=>`<button class="rond" data-a="${a}" ${x} aria-label="${esc(nom)}">${ico(n)}</button>`;
+const image=e=>`<span class="rondimg">${dessin(e.id,e.m)}</span>`;
+const titreExo=e=>`<button class="nomexo" data-a="fiche" data-v="${e.id}">${image(e)}<span>${esc(e.nom)}</span></button>`;
+const minSec=s=>!s?"désactivé":(s>=60?Math.floor(s/60)+" min":"")+(s%60?" "+s%60+" s":"");
+let tToast;function toast(t){$("#toast").textContent=t;clearTimeout(tToast);tToast=setTimeout(()=>$("#toast").textContent="",3200)}
+
+/* ===== 5. LES ÉCRANS ===== */
+let onglet="entrainement",ecran=null,brouillon=null,detailId=null,splitId=null,ficheId=null,nbHisto=8,chemin=[];
+const PAGES={};
+function dessiner(garder=true){
+  const y=scrollY;
+  $("#page").className=ecran?"plein":"";
+  $("#page").innerHTML=PAGES[ecran||onglet]();
+  dessinerBas();
+  scrollTo(0,garder?y:0);
+}
+function aller(e){chemin=[];ecran=e;dessiner(false)}
+function ouvrir(e){chemin.push([ecran,scrollY,splitId,detailId,ficheId]);ecran=e;dessiner(false)} // ouvre une page par-dessus…
+function retour(){let c;do{c=chemin.pop()||[null,0]}while(c[0]==="detail"&&!db.seances.some(s=>s.id===c[3]));const [e,y]=c;if(e)[,,splitId,detailId,ficheId]=c;ecran=e;dessiner(false);scrollTo(0,y)} // …et revient d'où l'on vient
+const dans=e=>ecran===e||chemin.some(c=>c[0]===e);
+/* les quatre onglets : leur nom et leur image (epee.webp, fleche.webp, viande.webp, tete.webp) */
+const ONGLETS={entrainement:["Locked","epee"],progres:["Come back","fleche"],nutrition:["Fuel","viande"],profil:["Myself","tete"]};
+const dessinOnglet=(id,t)=>`<img class="embleme" src="${ONGLETS[id][1]}.webp" width="${t}" height="${t}" alt="" decoding="sync">`;
+const titre=(id,suite="")=>`<div class="ligne titre">${dessinOnglet(id,48)}<h1 class="pousse" lang="en">${ONGLETS[id][0]}</h1>${suite}</div>`;
+function dessinerBas(){
+  let h="";
+  if(repos)h+=`<div class="bandeau repos"><div class="jauge" id="jauge"></div><div class="pousse"><div class="petit doux">Repos</div><div class="temps num" id="tRepos"></div></div>
+    <button class="bouton" data-a="repos-moins" aria-label="Enlever 15 secondes">−15</button><button class="bouton" data-a="repos-plus" aria-label="Ajouter 15 secondes">+15</button><button class="bouton" data-a="repos-stop">Passer</button></div>`;
+  if(cours&&!dans("seance")&&!dans("editeur"))h+=`<div class="bandeau"><button class="pousse" data-a="reprendre"><div class="petit doux">Séance en cours · <span class="num" data-chrono></span></div><b>${esc(cours.nom)}</b></button><button class="bouton fort" style="width:auto;min-height:44px" data-a="reprendre">Reprendre</button></div>`;
+  if(!dans("seance")&&!dans("editeur"))h+="<nav>"+Object.entries(ONGLETS).map(([id,[n]])=>`<button data-a="onglet" data-v="${id}" ${onglet===id?'aria-current="page"':""}>${dessinOnglet(id,32)}<span lang="en">${n}</span></button>`).join("")+"</nav>";
+  $("#bas").innerHTML=h;tic();
+}
+const nomsExos=l=>l.map(x=>exo(x.e).nom).join(", ");
+const volume=s=>s.exos.flatMap(x=>x.series).reduce((t,x)=>t+(x.kg||0)*(x.reps||0),0);
+const carteSeance=x=>`<button class="carte" data-a="detail" data-v="${x.id}"><h3>${esc(x.nom)}</h3><p class="petit doux">${jour(x.debut)}</p>
+  <div class="stats"><div><span class="petit doux">Temps</span><b>${duree(x.fin-x.debut)}</b></div><div><span class="petit doux">Volume</span><b>${nb(volume(x))} kg</b></div></div>
+  ${x.exos.slice(0,3).map(y=>`<div class="lignexo">${image(exo(y.e))}<span>${pl(y.series.length,"série")} · ${esc(exo(y.e).nom)}</span></div>`).join("")}
+  ${x.exos.length>3?`<p class="doux petit" style="text-align:center;margin-top:12px">Voir ${pl(x.exos.length-3,"exercice")} en plus</p>`:""}</button>`;
+PAGES.entrainement=()=>{
+  const s=db.seances;
+  return `${titre("entrainement",'<img class="logo" src="icone-192.png" width="48" height="48" alt="">')}
+  <div class="pile"><button class="bouton gauche" data-a="demarrer">${ico("plus")}Séance libre</button><button class="bouton gauche" data-a="split-neuf">${ico("liste")}Nouveau split</button></div>
+  ${MES_SPLITS.length&&db.splits.length&&!db.reglages.hevy?`<div class="carte pile" style="margin-top:20px"><h3>Tes 4 splits de Hevy sont prêts</h3><p class="doux petit">${MES_SPLITS.map(x=>x[0]).join(", ")}.</p><button class="bouton fort" data-a="splits-hevy">Mettre mes 4 splits</button><button class="bouton" data-a="splits-garder">Garder ceux d'ici</button></div>`:""}
+  <div class="section"><h2>Mes splits</h2><span class="doux">${db.splits.length||""}</span></div>
+  <div class="pile">${db.splits.map(p=>`<article class="carte pile" style="gap:10px"><div class="ligne"><button class="pousse" data-a="split" data-v="${p.id}"><h3>${esc(p.nom)}</h3><span class="doux deuxlignes" style="margin-top:4px">${esc(nomsExos(p.exos))}</span></button>${rond("points","split-menu","Options de "+p.nom,`data-v="${p.id}"`)}</div><button class="bouton fort" data-a="demarrer" data-v="${p.id}">Commencer</button></article>`).join("")
+    ||(MES_SPLITS.length?`<div class="carte pile"><p>Importe ton historique Hevy : tes 4 splits et tes anciennes séances arrivent d'un coup.</p><button class="bouton fort" data-a="importer">Importer mon fichier Hevy</button></div>`
+      :`<div class="carte pile"><p>Tu as déjà une sauvegarde The Rise ? Ouvre-la ici : tes splits, tes séances, ton poids et tes repas reviennent d'un coup.</p><button class="bouton fort" data-a="importer">Ouvrir ma sauvegarde</button></div>`)}</div>
+  ${s.length?`<div class="section"><h2>Historique</h2><span class="doux petit">${pl(s.length,"séance")}</span></div>
+  <div class="pile">${s.slice(0,nbHisto).map(carteSeance).join("")}
+  ${s.length>nbHisto?'<button class="bouton" data-a="histo-plus">Voir plus de séances</button>':""}</div>`:""}`;
+};
+/* --- un split, avec les chiffres de la dernière fois --- */
+const tete=e=>e.duree?"<span>Min</span><span>Km</span>":"<span>Kg</span><span>Rép.</span>";
+const rangs=(e,l,vals,i)=>`<div class="rang tete"><span>Série</span>${tete(e)}</div>`+l.map((s,k)=>`<${i==null?"div":`button data-a="corriger" data-v="${i}" data-s="${k}"`} class="rang num"><b class="t-${s.t}">${etiquette(l,k)}</b>${colonnes(e).map(c=>`<span>${nb(val(vals?vals(k):s,c))}</span>`).join("")}</${i==null?"div":"button"}>`).join("");
+PAGES.split=()=>{const p=db.splits.find(x=>x.id===splitId);return `<div class="barre">${rond("retour","fermer-ecran","Retour")}<span class="pousse" style="text-align:center">Split</span>${rond("points","split-menu","Options",`data-v="${p.id}"`)}</div>
+  <h1 style="margin-bottom:16px">${esc(p.nom)}</h1><button class="bouton fort" data-a="demarrer" data-v="${p.id}">Commencer</button>${progresSplit(p)}
+  <div class="section"><h2>Exercices</h2><button class="lien" data-a="split-modifier" data-v="${p.id}">Modifier</button></div>
+  ${p.exos.map(x=>{const e=exo(x.e),y=exoSeance(x);return `<section class="bloc">${titreExo(e)}<p class="minuteur">${ico("chrono")}Repos : ${minSec(x.r??db.reglages.repos)}</p>${rangs(e,y.series,k=>serieAvant(y,k))}</section>`}).join("")}`};
+/* --- la fiche d'un exercice --- */
+PAGES.fiche=()=>{const e=exo(ficheId),l=db.seances.filter(s=>s.exos.some(x=>x.e===e.id));return `<div class="barre">${rond("retour","fermer-ecran","Retour")}<span class="pousse">${esc(e.nom)}</span></div>
+  <div class="affiche">${dessin(e.id,e.m)}</div><h1 style="font-size:24px">${esc(e.nom)}</h1><p class="doux" style="margin-top:6px">Muscle : ${MUSCLES[e.m]}</p><p class="doux">${l.length?`Fait ${l.length} fois`:"Jamais fait pour l'instant"}</p>${progresExo(e)}
+  ${l.length?`<div class="section"><h2>Les dernières fois</h2></div>`:""}${l.slice(0,5).map(s=>`<section class="bloc"><button class="record" style="border:0" data-a="detail" data-v="${esc(s.id)}"><span class="pousse"><h3>${esc(s.nom)}</h3><span class="petit doux">${jour(s.debut)}</span></span><span class="doux">${ico("droite")}</span></button>${rangs(e,s.exos.filter(x=>x.e===e.id).flatMap(x=>x.series))}</section>`).join("")}`};
+PAGES.profil=()=>`${titre("profil")}
+  <img class="logo grand" src="logo.webp" width="220" height="220" alt="Logo The Rise">
+  <div class="section"><h2>Repos entre les séries</h2></div>
+  <div class="carte pile"><div class="pas"><button class="rond" data-a="reglage-repos" data-v="-15" aria-label="15 secondes de moins">${ico("moins")}</button><b class="num" style="font-size:26px">${db.reglages.repos?mmss(db.reglages.repos):"Désactivé"}</b><button class="rond" data-a="reglage-repos" data-v="15" aria-label="15 secondes de plus">${ico("plus")}</button></div>
+  <p class="petit doux">Le compte à rebours part quand tu coches une série.</p></div>
+  <div class="section"><h2>Mes données</h2></div>
+  <div class="carte pile"><p class="petit doux">${pl(db.seances.length,"séance")}, ${pl(db.splits.length,"split")}, ${nb(db.poids.length)} poids et ${pl(db.repas.length,"aliment")} dans tes repas, gardés seulement dans ce navigateur. Quand tu parles à ton coach, The Rise envoie tes chiffres à Claude. Fais une sauvegarde de temps en temps.</p>
+  <button class="bouton" data-a="exporter">Sauvegarder dans un fichier</button><button class="bouton" data-a="importer">Restaurer une sauvegarde</button><button class="bouton" data-a="importer">Importer un fichier Hevy</button></div>
+  <p class="petit doux" style="margin-top:20px">Aliments : table Ciqual 2025 de l'Anses. Produits du commerce : Open Food Facts, sous licence ODbL. Le poids des portions est une estimation.</p>`;
+
+/* --- créer ou modifier un split --- */
+PAGES.editeur=()=>{const p=brouillon;return `<div class="barre">${rond("retour","editeur-retour","Retour")}<h2 class="pousse">${p.neuf?"Nouveau split":"Modifier le split"}</h2><button class="bouton fort" data-a="editeur-ok">Enregistrer</button></div>
+  <label class="champnom" for="nomSplit">Nom du split</label><input class="champ" id="nomSplit" data-i="nom-split" maxlength="60" placeholder="Ex. : Pecs triceps" value="${esc(p.nom)}">
+  <div class="pile" style="margin-top:20px">${p.exos.map((x,i)=>{const e=exo(x.e);return `<article class="carte"><div class="ligne">${titreExo(e)}${rond("points","exo-menu","Options de "+e.nom,`data-v="${i}"`)}</div>
+   ${[["ech","Échauffement"],["n","Séries"],["d","Dropsets"]].map(([k,t])=>`<div class="pas" style="margin-top:8px"><span class="pousse">${t}</span><button class="rond" data-a="nb" data-k="${k}" data-v="${i}" data-d="-1" aria-label="${t} : une de moins">${ico("moins")}</button><b class="num">${x[k]||0}</b><button class="rond" data-a="nb" data-k="${k}" data-v="${i}" data-d="1" aria-label="${t} : une de plus">${ico("plus")}</button></div>`).join("")}<button class="minuteur" data-a="repos-exo" data-v="${i}">${ico("chrono")}Repos : ${minSec(x.r??db.reglages.repos)}</button></article>`}).join("")}
+  <button class="bouton" data-a="exo-ajouter">${ico("plus")}Ajouter des exercices</button></div>`};
+
+/* --- la séance en direct --- */
+const TYPES={n:["","Série normale"],e:["É","Échauffement"],d:["D","Dropset (poids baissé, sans repos)"],x:["X","Jusqu'à l'échec"]};
+const cache=new Map();
+function avant(e){ // les séries faites la dernière fois sur cet exercice
+  if(!cache.has(e)){const s=db.seances.find(s=>s.exos.some(x=>x.e===e));cache.set(e,s?s.exos.filter(x=>x.e===e).flatMap(x=>x.series):[])}
+  return cache.get(e);
+}
+function serieAvant(x,k){
+  const ech=x.series[k].t==="e",rang=x.series.slice(0,k).filter(s=>(s.t==="e")===ech).length;
+  return avant(x.e).filter(s=>(s.t==="e")===ech)[rang];
+}
+const colonnes=e=>e.duree?["min","km"]:["kg","reps"];
+const val=(s,c)=>!s?null:c==="min"?(s.sec==null?null:Math.round(s.sec/6)/10):s[c]??null;
+const resume=(e,s)=>!s?"–":e.duree?nb(val(s,"min"))+" min"+(s.km?` · ${nb(s.km)} km`:""):(s.kg==null?"":nb(s.kg)+" kg × ")+nb(s.reps);
+const etiquette=(l,k)=>{const s=l[k];return s.t==="n"?l.slice(0,k+1).filter(x=>x.t==="n").length:TYPES[s.t][0]};
+PAGES.seance=()=>`<div class="barre">${rond("bas","reduire","Réduire la séance")}<div class="pousse"><h3>${esc(cours.nom)}</h3><div class="petit doux num" data-chrono></div></div><button class="bouton fort" data-a="terminer">Terminer</button></div>
+  <div class="pile">${cours.exos.map((x,i)=>{const e=exo(x.e),[a,b]=colonnes(e);return `<section class="bloc"><div class="ligne">${titreExo(e)}${rond("points","exo-menu","Options de "+e.nom,`data-v="${i}"`)}</div>
+    <input class="champ" style="margin-top:10px;font-size:16px" data-i="note" data-v="${i}" placeholder="Ajouter une note" aria-label="Note pour ${esc(e.nom)}" value="${esc(x.note)}">
+    <button class="minuteur" data-a="repos-exo" data-v="${i}">${ico("chrono")}Repos : ${minSec(x.r??db.reglages.repos)}</button>
+    <div class="grille entete"><span>Série</span><span>Avant</span><span>${a==="kg"?"Kg":"Min"}</span><span>${b==="reps"?"Rép.":"Km"}</span><span>Fait</span></div>
+    ${x.series.map((s,k)=>{const p=serieAvant(x,k),n=etiquette(x.series,k),q=`data-v="${i}" data-s="${k}"`,ph=c=>{const v=val(p,c);return v==null?"":String(v).replace(".",",")};
+      return `<div class="grille serie ${s.ok?"ok":""}"><button class="n t-${s.t}" data-a="serie-menu" ${q} aria-label="Série ${n}, changer le type ou supprimer">${n}</button><span class="avant num">${resume(e,p).replace(" kg","")}</span>
+      ${[a,b].map(c=>`<input inputmode="${c==="reps"?"numeric":"decimal"}" autocomplete="off" maxlength="7" data-i="serie" data-c="${c}" ${q} placeholder="${ph(c)}" value="${esc(s[c])}" aria-label="${{kg:"Poids en kilos",reps:"Répétitions",min:"Minutes",km:"Kilomètres"}[c]}, série ${n}">`).join("")}
+      <button class="coche" data-a="cocher" ${q} aria-pressed="${!!s.ok}" aria-label="Série ${n} faite">${ico("coche")}</button></div>`}).join("")}
+    <button class="bouton" style="margin-top:10px;min-height:46px" data-a="serie-plus" data-v="${i}">${ico("plus")}Ajouter une série</button></section>`}).join("")}
+  <button class="bouton" data-a="exo-ajouter">${ico("plus")}Ajouter des exercices</button>
+  <button class="bouton danger" data-a="abandonner">Abandonner la séance</button></div>`;
+
+/* --- une séance passée --- */
+PAGES.detail=()=>{const s=db.seances.find(x=>x.id===detailId);
+  const travail=s.exos.flatMap(x=>x.series),vol=volume(s);
+  return `<div class="barre">${rond("retour","fermer-ecran","Retour")}<h2 class="pousse">${esc(s.nom)}</h2></div>
+  <p class="doux">${jour(s.debut)} à ${new Date(s.debut).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</p>${s.note?`<p style="margin-top:6px">${esc(s.note)}</p>`:""}
+  <div class="carte chiffres" style="margin:16px 0"><div><b>${duree(s.fin-s.debut)}</b><span class="petit doux">Durée</span></div><div><b>${travail.length}</b><span class="petit doux">Séries</span></div><div><b>${nb(vol)} kg</b><span class="petit doux">Volume</span></div></div>
+  <p class="petit doux">Une erreur ? Touche une série pour la corriger.</p><div class="pile">${s.exos.map((x,i)=>{const e=exo(x.e);return `<section class="bloc">${titreExo(e)}${x.note?`<p class="doux" style="margin:6px 0;white-space:pre-line">${esc(x.note)}</p>`:""}${rangs(e,x.series,null,i)}</section>`}).join("")}
+  <button class="bouton danger" data-a="seance-suppr">Supprimer cette séance</button></div>`};
+
+/* ===== 5 bis. LES GRAPHES =====
+   Chaque graphe reçoit une liste de points {t: date, v: valeur}. On glisse le doigt dessus pour lire un point. */
+const PERIODES={m3:["3 derniers mois",92],an:["12 derniers mois",366],tout:["Depuis le début",0]};
+const vues={},graphes={};
+const vue=(id,m)=>vues[id]||(vues[id]={m});
+const jourCourt=(t,an)=>new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"short",...(an?{year:"2-digit"}:{})});
+const moisCourt=t=>new Date(t).toLocaleDateString("fr-FR",{month:"short",year:"2-digit"});
+function graduations(min,max){ // choisit des repères ronds pour l'axe
+  if(min===max){const d=Math.max(1,Math.abs(max)*.05);min=Math.max(0,min-d);max+=d}
+  const brut=(max-min)/3,p=10**Math.floor(Math.log10(brut)),pas=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=brut);
+  const l=[];for(let v=Math.floor(min/pas+1e-9)*pas;v<=max+pas*.999;v+=pas)l.push(+v.toFixed(6));return l;
+}
+/* id, points, options : unite, barres (vrai/faux), nom(t) pour écrire la date, mesures {clé: libellé}, vide (texte) */
+function graphe(id,donnees,o){graphes[id]={donnees,o};return `<div class="graphe" id="g-${id}">${grapheHTML(id)}</div>`}
+function grapheHTML(id){
+  const g=graphes[id],{donnees,o}=g,u=vue(id);
+  let per=u.p;const P=o.P||PERIODES,garde=k=>P[k][1]?donnees.filter(x=>x.t>=Date.now()-P[k][1]*864e5):donnees;
+  // sans choix de ta part : la période la plus courte où il y a au moins 2 points
+  if(!per)per=o.per||(["m3","an"].find(k=>garde(k).length>1)||"tout");
+  const pts=o.points?o.points(per):garde(per);g.pts=pts;g.per=per;
+  const mesures=o.mesures?`<div class="puces">${Object.entries(o.mesures).map(([k,n])=>`<button class="puce" data-a="mesure" data-g="${id}" data-v="${k}" aria-pressed="${u.m===k}">${n}</button>`).join("")}</div>`:"";
+  const bouton=Object.keys(P).length>1?`<button class="lien" data-a="periode" data-g="${id}">${P[per][0]} ▾</button>`:"",R=o.prevu||[];
+  if(!pts.length||pts.every(p=>!p.v))return `<div class="ligne"><span class="pousse"></span>${bouton}</div><div class="carte doux" style="text-align:center;padding:48px 16px">${donnees.length?"Aucune donnée sur cette période":o.vide||"Pas encore de données"}</div>${mesures}`;
+  const i=g.i=Math.min(u.i??pts.length-1,pts.length-1),W=Math.min(innerWidth,520)-32-(o.carte?32:0),H=210,G=46,D=8,B=26,T=10;
+  const vs=[...pts,...R].map(p=>p.v),grad=graduations(o.barres?0:Math.min(...vs),Math.max(...vs,o.but||0)),y0=grad[0],y1=grad.at(-1),t0=Math.min(pts[0].t,R[0]?.t??Infinity),t1=Math.max(pts.at(-1).t,R.at(-1)?.t??0);
+  const Y=v=>T+(H-T-B)*(1-(v-y0)/(y1-y0)),large=(W-G-D)/pts.length;
+  const XT=t=>t0===t1?(G+W-D)/2:G+8+(W-G-D-16)*(t-t0)/(t1-t0),X=k=>o.barres?G+large*(k+.5):XT(pts[k].t);
+  g.X=pts.map((_,k)=>X(k));g.W=W;
+  const nom=o.nom?t=>o.nom(t,per):t=>jourCourt(t,new Date(t).getFullYear()!==new Date().getFullYear());
+  let s=grad.map(v=>`<line x1="${G}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#323236"/><text x="${G-8}" y="${Y(v)+4}" text-anchor="end">${nb(v)}</text>`).join("");
+  if(o.but)s+=`<line x1="${G}" x2="${W}" y1="${Y(o.but)}" y2="${Y(o.but)}" stroke="#9a9aa1" stroke-dasharray="4 4"/>`;
+  // les dates en bas : jamais deux qui se touchent
+  const an=new Date(t0).getFullYear()!==new Date(t1).getFullYear(),l=an&&!o.barres?66:54,fin=pts.length-1,pris=[];
+  if(R.length)for(const t of[t1,t0,(t0+t1)/2])s+=`<text x="${Math.min(W-l/2,Math.max(G+l/2,XT(t)))}" y="${H-6}" text-anchor="middle">${jourCourt(t,an)}</text>`;
+  else for(const k of new Set([fin,0,Math.round(fin/3),Math.round(fin*2/3)])){const x=fin?Math.min(W-l/2,Math.max(G+l/2,X(k))):X(k);
+    if(pris.some(q=>Math.abs(q-x)<l+4))continue;pris.push(x);s+=`<text x="${x}" y="${H-6}" text-anchor="middle">${o.nom?o.nom(pts[k].t,per,true):jourCourt(pts[k].t,an)}</text>`}
+  if(o.barres){const e=Math.min(26,large-2);s+=pts.map((p,k)=>{if(!p.v)return"";const h=Math.max(2,Y(0)-Y(p.v)),r=Math.min(4,h,e/2),x=X(k)-e/2,y=Y(0)-h;
+      return `<path d="M${x} ${Y(0)}v${r-h}q0 ${-r} ${r} ${-r}h${e-2*r}q${r} 0 ${r} ${r}v${h-r}z" fill="#0a78ee" opacity="${k===i?1:.55}"/>`}).join("")}
+  else{if(R.length)s+=`<path d="${R.map((p,k)=>(p.saut?"M"+XT(p.saut.t).toFixed(1)+" "+Y(p.saut.v).toFixed(1)+"L":k?"L":"M")+XT(p.t).toFixed(1)+" "+Y(p.v).toFixed(1)).join("")}" fill="none" stroke="#9a9aa1" stroke-width="2" stroke-dasharray="4 4"/>`;s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H-B}" stroke="#3d9bff" stroke-opacity=".5"/><path d="${pts.map((p,k)=>(k?"L":"M")+X(k).toFixed(1)+" "+Y(p.v).toFixed(1)).join("")}" fill="none" stroke="#3d9bff" stroke-width="2" stroke-linejoin="round"/>`;
+    if(pts.length<=24)s+=pts.map((p,k)=>`<circle cx="${X(k)}" cy="${Y(p.v)}" r="4" fill="#3d9bff"/>`).join("");
+    s+=`<circle cx="${X(i)}" cy="${Y(pts[i].v)}" r="6" fill="#3d9bff" stroke="#fff" stroke-width="2"/>`}
+  return `<div class="ligne"><p class="pousse"><b class="grand num">${o.ecrire?o.ecrire(pts[i].v):nb(pts[i].v)+" "+o.unite}</b> <span class="bleu">${nom(pts[i].t)}</span></p>${bouton}</div>
+   <svg class="trace num" data-g="${id}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="${esc(o.titre)}, ${pts.length} points. Flèches gauche et droite pour lire chaque point.">${s}</svg>${mesures}`;
+}
+const redessiner=id=>{const d=$("#g-"+id);if(!d)return;const f=d.contains(document.activeElement)&&document.activeElement.matches("svg"),x=d.querySelector(".puces")?.scrollLeft;d.innerHTML=grapheHTML(id);if(x)d.querySelector(".puces").scrollLeft=x;if(f)d.querySelector("svg")?.focus({preventScroll:true})};
+let doigt=null; // le graphe sur lequel le doigt est posé
+function lirePoint(ev){const g=graphes[doigt],d=$("#g-"+doigt+" svg");if(!d)return;const r=d.getBoundingClientRect(),x=(ev.clientX-r.left)*g.W/r.width;
+  let k=0;g.X.forEach((v,j)=>{if(Math.abs(v-x)<Math.abs(g.X[k]-x))k=j});if(k!==g.i){vue(doigt).i=k;redessiner(doigt)}}
+document.addEventListener("pointerdown",ev=>{const s=ev.target.closest?.("svg.trace");if(s){doigt=s.dataset.g;if(ev.pointerType!=="touch")ev.preventDefault();lirePoint(ev)}});
+document.addEventListener("pointermove",ev=>{const s=ev.pointerType==="mouse"&&ev.target.closest?.("svg.trace");if(s)doigt=s.dataset.g;if(doigt&&(s||ev.buttons))lirePoint(ev)});
+for(const e of["pointerup","pointercancel"])document.addEventListener(e,()=>doigt=null);
+addEventListener("resize",()=>Object.keys(graphes).forEach(redessiner));
+
+/* --- les calculs de progrès --- */
+// Part du maximum que l'on tient sur 1, 2, 3… répétitions : sert à estimer le maximum sur une seule (1RM)
+const PART=[0,1,.97,.94,.92,.89,.86,.83,.81,.78,.75,.73,.71,.7,.68,.67];
+const unRM=s=>s.kg&&PART[s.reps]?s.kg/PART[s.reps]:0;
+const AIDE=new Set(["traction-assist","traction-sup-assist"]); // ici le poids est une aide : moins il y en a, mieux c'est
+const passages=id=>db.seances.filter(s=>s.exos.some(x=>x.e===id)).map(s=>({s,series:s.exos.filter(x=>x.e===id).flatMap(x=>x.series)})).reverse(); // du plus ancien au plus récent
+const maxi=(l,f)=>l.reduce((m,x)=>Math.max(m,f(x)||0),0),vraies=l=>l.filter(s=>s.t!=="e"),vol=l=>l.reduce((t,s)=>t+(s.kg||0)*(s.reps||0),0);
+function mesuresExo(e,P){
+  if(e.duree)return{min:["Durée","min",l=>l.reduce((t,s)=>t+(s.sec||0),0)/60]};
+  const reps={reps:["Répétitions","rép.",l=>maxi(vraies(l),s=>s.reps)]};
+  if(AIDE.has(e.id))return{aide:["Aide (moins = mieux)","kg",l=>Math.min(...vraies(l).filter(s=>s.kg!=null).map(s=>s.kg))],...reps};
+  if(!P.some(p=>p.series.some(s=>s.kg)))return reps;
+  return{poids:["Plus gros poids","kg",l=>maxi(vraies(l),s=>s.kg)],rm:["Max sur 1 rép.","kg",l=>maxi(vraies(l),unRM)],vol:["Volume","kg",vol],...reps};
+}
+function progresExo(e){
+  const P=passages(e.id);if(!P.length)return"";
+  const M=mesuresExo(e,P),id="exo",u=vue(id);if(u.pour!==e.id){Object.assign(u,{pour:e.id,p:null,i:null})}if(!M[u.m])u.m=Object.keys(M)[0];
+  const [titre,unite,f]=M[u.m],pts=P.map(p=>({t:p.s.debut,v:f(p.series)})).filter(p=>Number.isFinite(p.v)&&p.v>0);
+  let h=`<div class="section"><h2>Mes progrès</h2></div>`+graphe(id,pts,{titre:titre+", "+e.nom,unite,mesures:Object.fromEntries(Object.entries(M).map(([k,v])=>[k,v[0]]))});
+  if(!M.poids)return h;
+  const S=P.flatMap(p=>vraies(p.series).filter(s=>s.kg&&s.reps).map(s=>({...s,q:p.s}))),mieux=(l,g)=>l.reduce((a,b)=>g(b)>g(a)?b:a);if(!S.length)return h;
+  const a=mieux(S,s=>s.kg),b=mieux(S,unRM),c=mieux(S,s=>s.kg*s.reps),d=mieux(P,p=>vol(p.series));
+  const ligne=(n,v,s)=>`<button class="record" data-a="detail" data-v="${s.id}"><span class="pousse">${n}<br><span class="petit doux">${jour(s.debut)}</span></span><b class="bleu num">${v}</b></button>`;
+  h+=`<div class="section"><h2>Mes records</h2></div><div class="carte" style="padding:4px 16px">${ligne("Plus gros poids",nb(a.kg)+" kg",a.q)}${unRM(b)?ligne("Max estimé sur 1 rép.",nb(unRM(b))+" kg",b.q):""}${ligne("Meilleure série",nb(c.kg)+" kg × "+c.reps,c.q)}${ligne("Meilleur volume en une séance",nb(vol(d.series))+" kg",d.s)}</div>`;
+  const R=new Map();for(const s of S)if(!R.has(s.reps)||s.kg>R.get(s.reps))R.set(s.reps,s.kg);
+  return h+`<details><summary>Mon meilleur poids par nombre de répétitions</summary><div class="carte" style="padding:4px 16px">${[...R].sort((x,y)=>x[0]-y[0]).map(([r,k])=>`<div class="record"><span class="pousse">${pl(r,"répétition")}</span><b class="num">${nb(k)} kg</b></div>`).join("")}</div></details>`;
+}
+// un split : on suit les séances lancées depuis ce split, ou qui portent le même nom
+function progresSplit(p){const k=norme(p.nom),u=vue("split","vol");if(u.pour!==p.id)Object.assign(u,{pour:p.id,p:null,i:null});
+  const l=db.seances.filter(s=>s.sid===p.id||(k&&(norme(s.nom)+" ").startsWith(k+" "))).reverse();if(!l.length)return"";
+  const M={vol:["Volume","kg",volume],reps:["Répétitions","rép.",s=>s.exos.flatMap(x=>x.series).reduce((t,x)=>t+(x.reps||0),0)],duree:["Durée","min",s=>Math.round((s.fin-s.debut)/6e4)]},[titre,unite,f]=M[u.m];
+  return `<div style="margin-top:20px">${graphe("split",l.map(s=>({t:s.debut,v:f(s)})),{titre:titre+", "+p.nom,unite,mesures:Object.fromEntries(Object.entries(M).map(([a,b])=>[a,b[0]]))})}</div>`}
+// toutes les séances, par semaine (3 mois) ou par mois (au-delà)
+function progresGeneral(){const u=vue("tout","duree");
+  const M={duree:["Durée","h",s=>(s.fin-s.debut)/36e5],vol:["Volume","kg",volume],nb:["Séances","séances",()=>1]},[titre,unite,f]=M[u.m];
+  const points=per=>{const d=new Date();d.setHours(0,0,0,0);const cases=[],sem=per==="m3";
+    if(sem){d.setDate(d.getDate()-(d.getDay()+6)%7-12*7);for(let i=0;i<13;i++){cases.push(d.getTime());d.setDate(d.getDate()+7)}}
+    else{const debut=per==="an"?new Date(d.getFullYear(),d.getMonth()-11,1):new Date(db.seances.at(-1).debut);for(let m=new Date(debut.getFullYear(),debut.getMonth(),1);m<=d;m.setMonth(m.getMonth()+1))cases.push(m.getTime())}
+    const v=cases.map(()=>0);for(const s of db.seances){const k=cases.findLastIndex(c=>c<=s.debut);if(k>=0)v[k]+=f(s)}
+    return cases.map((t,k)=>({t,v:v[k]}))};
+  return graphe("tout",db.seances.map(s=>({t:s.debut,v:1})),{titre:titre+" de mes séances",unite,barres:true,per:"m3",points,mesures:Object.fromEntries(Object.entries(M).map(([a,b])=>[a,b[0]])),
+    ecrire:v=>u.m==="duree"?duree(v*36e5):u.m==="nb"?pl(v,"séance"):nb(Math.round(v))+" kg",nom:(t,per,axe)=>per==="m3"?(axe?"":"sem. du ")+jourCourt(t):moisCourt(t)})}
+/* --- mon poids --- */
+const memeJour=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
+const graphePoids=()=>graphe("poids",[...db.poids].reverse().map(p=>({t:p.t,v:p.kg})),{titre:"Mon poids",unite:"kg",vide:"Note ton poids pour commencer la courbe"});
+const dateISO=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+function noterPoids(t){const p=db.poids.find(x=>x.t===+t);
+  suite=[()=>{const kg=lire($("#kgPoids").value),j=$("#jourPoids").value;if(!kg||kg<20||kg>400)return toast("Entre un poids entre 20 et 400 kg");
+      const n=j?new Date(j+"T12:00").getTime():NaN;if(isNaN(n)||j>dateISO(Date.now()))return toast("Choisis une date, au plus tard aujourd'hui");
+      db.poids=[...db.poids.filter(x=>x!==p&&!memeJour(x.t,n)),{t:n,kg}].sort((a,b)=>b.t-a.t);vue("poids").i=null;if(sauver()){fermer();dessiner();toast("Poids enregistré")}},
+    ()=>{db.poids=db.poids.filter(x=>x!==p);vue("poids").i=null;sauver();fermer();dessiner()}];
+  feuille(`<h2>${p?"Modifier ce poids":"Noter mon poids"}</h2><label class="champnom" style="margin-top:16px" for="kgPoids">Poids en kilos</label><input class="champ" id="kgPoids" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="${db.poids[0]?String(db.poids[0].kg).replace(".",","):"70"}" value="${p?String(p.kg).replace(".",","):""}">
+   <label class="champnom" style="margin-top:14px" for="jourPoids">Jour</label><input class="champ" id="jourPoids" type="date" max="${dateISO(Date.now())}" value="${dateISO(p?p.t:Date.now())}">
+   <div class="pile" style="margin-top:20px"><button class="bouton fort" data-a="suite" data-v="0">Enregistrer</button>${p?'<button class="bouton danger" data-a="suite" data-v="1">Supprimer</button>':""}<button class="bouton" data-a="fermer">Annuler</button></div>`);
+  $("#kgPoids").focus()}
+PAGES.poids=()=>`<div class="barre">${rond("retour","fermer-ecran","Retour")}<span class="pousse" style="text-align:center">Mon poids</span>${rond("plus","poids-noter","Noter mon poids")}</div>${graphePoids()}
+  <div class="section"><h2>Historique</h2></div>${db.poids.map(p=>`<button class="record" data-a="poids-noter" data-v="${p.t}"><span class="pousse">${jour(p.t)}</span><b class="num">${nb(p.kg)} kg</b></button>`).join("")||'<p class="doux">Aucun poids noté.</p>'}`;
+/* --- le calendrier --- */
+let nbMois=6;
+const lundi=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
+function semainesDeSuite(){ // semaines d'affilée avec au moins une séance (la semaine en cours peut encore être vide)
+  const faites=new Set(db.seances.map(s=>lundi(s.debut).getTime())),d=lundi(Date.now());let n=0;
+  if(!faites.has(d.getTime()))d.setDate(d.getDate()-7);while(faites.has(d.getTime())){n++;d.setDate(d.getDate()-7)}return n}
+PAGES.calendrier=()=>{const jours=new Map();for(const s of db.seances){const k=dateISO(s.debut);jours.has(k)||jours.set(k,[]);jours.get(k).push(s)}
+  const auj=new Date(),der=db.seances[0],pre=db.seances.at(-1),minuit=t=>new Date(t).setHours(0,0,0,0),repos=der?Math.max(0,Math.round((minuit(auj)-minuit(der.debut))/864e5)):0;
+  const total=pre?(auj.getFullYear()-new Date(pre.debut).getFullYear())*12+auj.getMonth()-new Date(pre.debut).getMonth()+1:1;
+  const mois=i=>{const p=new Date(auj.getFullYear(),auj.getMonth()-i,1),n=new Date(p.getFullYear(),p.getMonth()+1,0).getDate(),vide=(p.getDay()+6)%7;let nb=0,h="";
+    for(let j=1;j<=n;j++){const k=dateISO(new Date(p.getFullYear(),p.getMonth(),j,12)),l=jours.get(k),c=`<b${k===dateISO(auj)?' class="auj"':""}>${j}</b>`;nb+=l?l.length:0;
+      h+=l?`<button class="jour fait" data-a="jour" data-v="${k}" aria-label="${j} : ${esc(l.map(s=>s.nom).join(", "))}">${c}<span>${esc(l[0].nom)}${l.length>1?" +"+(l.length-1):""}</span></button>`:`<div class="jour">${c}</div>`}
+    const nom=p.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+    return `<div class="section"><h2>${nom[0].toUpperCase()+nom.slice(1)}</h2><span class="doux petit">${nb?pl(nb,"séance"):""}</span></div><div class="mois">${"<div></div>".repeat(vide)}${h}</div>`};
+  return `<div class="barre">${rond("retour","fermer-ecran","Retour")}<span class="pousse" style="text-align:center">Calendrier</span><span style="width:44px"></span></div>
+  <div class="carte chiffres" style="grid-template-columns:1fr 1fr"><div><b>${pl(semainesDeSuite(),"semaine")}</b><span class="petit doux">de suite</span></div><div><b>${pl(repos,"jour")}</b><span class="petit doux">depuis ma dernière séance</span></div></div>
+  <div class="mois semaine doux petit">${["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].map(j=>`<span>${j}</span>`).join("")}</div>
+  ${Array.from({length:Math.min(nbMois,total)},(_,i)=>mois(i)).join("")}${total>nbMois?'<button class="bouton" style="margin-top:20px" data-a="mois-plus">Voir les mois d\'avant</button>':""}`};
+let tousMesExos=false;
+PAGES.progres=()=>{const n=new Map();for(const s of db.seances)for(const e of new Set(s.exos.map(x=>x.e)))n.set(e,(n.get(e)||0)+1);const l=[...n].sort((a,b)=>b[1]-a[1]);
+  return `${titre("progres")}${carteProg()}${cartePas()}<div class="section"><h2>Mon poids</h2>${db.poids.length?'<button class="lien" data-a="poids">Voir tout</button>':""}</div>${db.poids.length?graphePoids():""}
+  <div class="pile" style="margin-top:12px"><button class="bouton fort" data-a="poids-noter">Noter mon poids</button>${db.poids.length?"":'<button class="bouton" data-a="importer">Importer mes mesures Hevy</button>'}</div>
+  <div class="section"><h2>Mes séances</h2>${db.seances.length?'<button class="lien" data-a="calendrier">Calendrier</button>':""}</div>${db.seances.length?progresGeneral():'<p class="doux">Fais une séance ou importe ton historique Hevy pour voir tes graphes.</p>'}
+  ${l.length?`<div class="section"><h2>Mes exercices</h2></div>${(tousMesExos?l:l.slice(0,8)).map(([id,k])=>{const e=exo(id);return `<button class="exo" data-a="fiche" data-v="${esc(id)}">${image(e)}<span class="pousse"><b>${esc(e.nom)}</b><br><span class="petit doux">Fait ${k} fois</span></span><span class="doux">${ico("droite")}</span></button>`}).join("")}${l.length>8&&!tousMesExos?`<button class="bouton" style="margin-top:16px" data-a="tous-exos">Voir mes ${l.length} exercices</button>`:""}`:""}`};
+/* mesures.csv de Hevy : on garde le poids */
+function importerPoids(lignes){let n=0,ko=0;const a=db.poids;db.poids=[...a];
+  for(const r of lignes){const kg=lire(r.weight_kg);if(!kg)continue;const t=lireDate(r.date);if(isNaN(t)){ko++;continue}if(db.poids.some(p=>memeJour(p.t,t)))continue;db.poids.push({t:t+432e5,kg});n++}
+  db.poids.sort((x,y)=>y.t-x.t);if(!sauver()){db.poids=a;return}vues.poids=undefined;onglet="progres";aller(null);
+  menu("Import terminé",(n?`${nb(n)+" poids"} ajouté${n>1?"s":""} à ta courbe.`:"Rien de nouveau : ces poids étaient déjà dans l'appli.")+(ko?` ${pl(ko,"ligne")} avec une date illisible.`:""),[["Voir ma courbe",fermer,"fort"]])}
+/* corriger une série dans une séance passée */
+function corrigerSerie(d){const s=db.seances.find(x=>x.id===detailId),x=s.exos[d.v],y=x.series[d.s],e=exo(x.e),c=colonnes(e),noms={kg:"Poids en kilos",reps:"Répétitions",min:"Minutes",km:"Kilomètres"};
+  const fini=()=>{if(!sauver())return;cache.clear();fermer();dessiner()};
+  suite=[()=>{const v={t:y.t};for(const k of c){v[k]=$("#c-"+k).value;if(v[k].trim()&&lire(v[k])==null)return toast("Un des nombres n'est pas valide")}
+      if(!valide(e,{...v,ok:true}))return toast(e.duree?"Note la durée":"Note les répétitions");x.series[d.s]=saisie(e,v);fini();toast("Série corrigée")},
+    ()=>{if(s.exos.flatMap(z=>z.series).length<2)return toast("C'est la seule série : supprime plutôt la séance");x.series.splice(d.s,1);if(!x.series.length)s.exos.splice(d.v,1);fini()}];
+  feuille(`<h2>Corriger cette série</h2><p class="doux">${esc(e.nom)}</p>${c.map(k=>`<label class="champnom" style="margin-top:14px" for="c-${k}">${noms[k]}</label><input class="champ" id="c-${k}" inputmode="decimal" autocomplete="off" maxlength="7" value="${val(y,k)==null?"":String(val(y,k)).replace(".",",")}">`).join("")}
+   <div class="pile" style="margin-top:20px"><button class="bouton fort" data-a="suite" data-v="0">Enregistrer</button><button class="bouton danger" data-a="suite" data-v="1">Supprimer la série</button><button class="bouton" data-a="fermer">Annuler</button></div>`)}
+
+/* ===== 5 ter. LA NUTRITION =====
+   db.repas : ce qui est mangé {id, j:jour, m:repas, a:aliment, q:quantité, u:unité, g:grammes}
+   db.aliments : les aliments déjà utilisés ou créés {n:nom, b:marque, v:[pour 100 g], po:[[portion, grammes]]}
+   db.plats : les repas enregistrés {id, nom, l:[{a,q,u,g}]}
+   v = kcal, protéines, lipides, glucides, fibres, calcium, fer, zinc, magnésium, cholestérol */
+const REPAS={pdj:["Petit-déjeuner",.25,"au petit-déjeuner"],col:["Collation du matin",.125,"à la collation du matin"],dej:["Déjeuner",.25,"au déjeuner"],gou:["Goûter",.125,"au goûter"],din:["Dîner",.25,"au dîner"]};
+const MACROS=[["Protéines",1,"p"],["Lipides",2,"l"],["Glucides",3,"g"],["Fibres",4,"f"]];
+const MINERAUX=[["Calcium",5,1000],["Fer",6,19],["Zinc",7,17],["Magnésium",8,440],["Cholestérol",9,300]]; // repères par jour, en mg
+const butsPour=k=>({kcal:k,p:Math.round(k*.2/4),l:Math.round(k*.3/9),g:Math.round(k*.5/4),f:30});
+const butsFixes=()=>db.reglages.but||butsPour(1450);
+/* db.ecarts : les semaines à part [{du, au, but:{kcal,p,l,g,f}}]. Ces jours-là, elles remplacent l'objectif normal, dans Fuel comme dans le programme. */
+const ecartDu=(j=auj())=>db.ecarts.findLast(x=>x.du<=j&&j<=x.au);
+const buts=j=>ecartDu(j)?.but||butsFixes();
+function finirEcart(){const a=ecartDu();if(!a)return;if(a.du===auj())db.ecarts=db.ecarts.filter(x=>x!==a);else a.au=decale(auj(),-1)}
+function poserEcart(but,au=decale(auj(),6)){finirEcart();db.ecarts.push({du:auj(),au,but})}
+const jourLong=j=>new Date(j+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+const finEcart=()=>{const a=ecartDu();return a?`Seulement jusqu'au ${jourLong(a.au)}. Ensuite, tu reviens à ${nk(butsFixes().kcal)} kcal.`:""};
+// d'autres calories, avec les mêmes protéines : elles dépendent du poids, pas des calories. Lipides et glucides s'adaptent.
+function butsA(k,B=butsFixes(),p=db.programme){if(!p)return butsPour(k);
+  const pr=Math.round(Math.min(B.p,k*.4/4)),l=Math.round(Math.min(k*.4/9,Math.max(.6*(p.but==="perte"?p.cible:p.kg0),B.l*k/B.kcal)));
+  return{kcal:k,p:pr,l,g:Math.max(0,Math.round((k-4*pr-9*l)/4)),f:B.f||30}}
+const nut={j:null,m:null,q:"",f:"",faits:0,filtre:""}; // j=null : aujourd'hui
+const auj=()=>dateISO(Date.now()),leJour=()=>nut.j||auj();
+const decale=(j,n)=>{const d=new Date(j+"T12:00");d.setDate(d.getDate()+n);return dateISO(d)};
+const nomJour=j=>j===auj()?"Aujourd'hui":j===decale(auj(),-1)?"Hier":new Date(j+"T12:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short",...(j.slice(0,4)===auj().slice(0,4)?{}:{year:"numeric"})});
+const repasDuMoment=()=>{const h=new Date().getHours()+new Date().getMinutes()/60;return h<10.5?"pdj":h<12?"col":h<15?"dej":h<18.5?"gou":"din"};
+const nk=x=>nb(Math.round(x)),n1=x=>nb(Math.round(x*10)/10);
+
+/* --- le catalogue : Ciqual (aliments.js) et produits du commerce (produits.js) --- */
+const cle=t=>norme(String(t).replace(/œ/gi,"oe"));
+let CAT=null;const PAR_ID=new Map(),enLigne=new Map();
+function catalogue(){
+  if(CAT)return CAT;CAT=[];
+  const portions=t=>t.split(",").filter(Boolean).map(p=>{const i=p.lastIndexOf(" ");return[p.slice(0,i),+p.slice(i+1)]}),lignes=t=>(t||"").split("\n").filter(Boolean).map(l=>l.split("|")),nombres=l=>l.map(x=>x===""?null:+x);
+  const court=new Map(lignes(window.COURANTS).map(([c,n,po,x],i)=>[c,{n,po:portions(po),x,i}]));
+  const parGroupe={"0601":[["verre",200]],"0602":[["verre",200]],"0603":[["verre",125]],"0501":[["verre",200]],"0502":[["pot",125]],"0503":[["part",30]],"0901":[["noisette",10]],"0902":[["cuillère à soupe",10]],"0102":[["bol",250]]};
+  for(const [c,gr,nom,...v] of lignes(window.CIQUAL)){const k=court.get(c),n=k?k.n:nom.replace(" (aliment moyen)","");
+    CAT.push({id:"c"+c,n,d:nom,v:nombres(v),po:k?k.po:parGroupe[gr]||[],...(k?{top:58-k.i/20,court:" "+cle(k.n+" "+k.x)}:{}),k:" "+cle(n+" "+nom+" "+(k?k.x:""))})}
+  for(const [c,n,b,kc,p,l,g,f,s] of lignes(window.PRODUITS))CAT.push({id:"b"+c,n,b,v:nombres([kc,p,l,g,f]),po:s?[["portion",+s]]:[],k:" "+cle(n+" "+b)});
+  for(const a of CAT)PAR_ID.set(a.id,a);
+  return CAT;
+}
+function aliment(id){if(db.aliments[id])return{...db.aliments[id],id};if(enLigne.has(id))return enLigne.get(id);catalogue();return PAR_ID.get(id)||{id,n:"Aliment supprimé",v:[0,0,0,0,0],po:[]}}
+const garderAliment=a=>{if(!db.aliments[a.id]){const {n,b,v,po,d}=a;db.aliments[a.id]={n,...(b?{b}:{}),...(d&&d!==n?{d}:{}),v,po}}};
+
+/* --- les calculs --- */
+const duJour=(j,m)=>db.repas.filter(r=>r.j===j&&(!m||r.m===m));
+const apport=(r,i)=>(aliment(r.a).v[i]||0)*r.g/100;
+const total=(l,i)=>l.reduce((t,r)=>t+apport(r,i),0);
+const plurielU=(u,q)=>u==="g"||q<2?u:u.replace(/^(demi-)?([^\s-]+)/,(_,d="",x)=>d+(/[sxz]$/.test(x)?x:/eau$/.test(x)?x+"x":x+"s"));
+const quantite=r=>r.u==="g"?nb(r.g)+" g":`${nb(r.q)} ${plurielU(r.u,r.q)} · ${n1(r.g)} g`;
+function recents(){const l=[...new Set([...db.repas].reverse().map(r=>r.a))];return l.filter(a=>db.aliments[a]&&!db.aliments[a].x)}
+
+/* --- la page du jour --- */
+const jauge=(v,but)=>`<span class="jaugette"><i style="width:${Math.min(100,but?v/but*100:0)}%"></i></span>`;
+const anneau=(v,but)=>{const c=2*Math.PI*42,p=Math.min(1,but?v/but:0);return `<svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="42" fill="none" stroke="#2c2c2e" stroke-width="10"/>${p?`<circle cx="52" cy="52" r="42" fill="none" stroke="#3d9bff" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 52 52)"/>`:""}<text x="52" y="59" text-anchor="middle" fill="#fff" font-size="20" font-weight="700">${Math.round(but?v/but*100:0)} %</text></svg>`};
+const reste=(v,but)=>`sur ${nk(but)} · `+(v>but?`${nk(v-but)} de trop`:`il reste ${nk(but-v)}`);
+PAGES.nutrition=()=>{const j=leJour(),l=duJour(j),B=buts(j),k=total(l,0);
+  return `${titre("nutrition",rond("reglage","buts","Mes objectifs"))}
+  <div class="ligne jourbar">${rond("retour","jour-moins","Jour précédent")}<button class="pousse" data-a="jour-choix"><b>${nomJour(j)}</b></button>${j<auj()?rond("droite","jour-plus","Jour suivant"):'<span style="width:44px"></span>'}</div>
+  <button class="carte" style="width:100%" data-a="analyse"><span class="ligne">${anneau(k,B.kcal)}<span class="pousse"><b class="num" style="font-size:26px">${nk(k)}</b> <span class="doux">kcal</span><br><span class="doux num">${reste(k,B.kcal)}</span></span>${ico("droite")}</span>
+   <span class="macros">${MACROS.map(([n,i,c])=>`<span><span class="petit"><span class="doux">${n}</span> <b class="num">${nk(total(l,i))}</b><span class="doux num">/${B[c]} g</span></span>${jauge(total(l,i),B[c])}</span>`).join("")}</span>${j===auj()&&ecartDu()?`<span class="petit doux" style="display:block;margin-top:12px">${finEcart()}</span>`:""}</button>
+  <div class="deuxcol"><button class="bouton fort" data-a="manger">${ico("loupe")}Chercher</button><button class="bouton" data-a="scanner">${ico("code")}Scanner</button></div>
+  ${Object.entries(REPAS).map(([m,[nom,part]])=>{const r=l.filter(x=>x.m===m);return `<section><div class="ligne repas"><h2 class="pousse">${nom}</h2><span class="doux petit num">${nk(total(r,0))} / ${nk(B.kcal*part)} kcal</span><button class="rond ajout" data-a="manger" data-v="${m}" aria-label="Ajouter ${REPAS[m][2]}">${ico("plus")}</button></div>
+    ${r.length?`<div class="carte liste">${r.map(x=>{const a=aliment(x.a);return `<button class="record" data-a="mange" data-v="${esc(x.id)}"><span class="pousse">${esc(a.n)}<br><span class="petit doux num">${esc(quantite(x))}</span></span><span class="num">${nk(apport(x,0))} kcal</span></button>`}).join("")}${r.length>1?`<button class="record bleu" data-a="plat-garder" data-v="${m}"><b class="pousse">Enregistrer ce repas</b>${ico("droite")}</button>`:""}</div>`:""}</section>`}).join("")}`};
+
+/* --- chercher un aliment --- */
+function ouvrirAliments(m,garder){nut.m=m||nut.m||repasDuMoment();if(!garder)Object.assign(nut,{q:"",f:"",faits:0});
+  feuille(`<div class="ligne"><h2 class="pousse">Ajouter ${REPAS[nut.m][2]}</h2>${rond("fermer","fermer","Fermer")}</div>
+  <div class="ligne" style="margin-top:8px;flex:none"><input class="champ pousse" data-i="aliment" id="qAliment" type="search" autocomplete="off" placeholder="Œuf, riz, kebab, skyr…" aria-label="Chercher un aliment" value="${esc(nut.q)}">${rond("code","scanner","Scanner un code-barres",`data-v="${nut.m}" style="background:var(--creux);color:#fff"`)}</div>
+  <div class="puces" id="pucesA"></div><div class="defile" id="listeA"></div><div class="pied" id="piedA"></div>`,true);
+  dessinerAliments();if(!garder&&!db.repas.length)$("#qAliment").focus()}
+function chercher(q,l=catalogue()){ // tous les mots doivent être là ; les aliments déjà mangés et les plus courants d'abord
+  const mots=cle(q).split(" ").filter(Boolean).map(m=>m.length>3?m.replace(/[sx]$/,""):m);if(!mots.length)return[];
+  const vus=new Set(),deja=new Map(recents().map((id,i)=>[id,Math.max(30,70-i)])),debut=" "+mots.join(" ");
+  const perso=Object.entries(db.aliments).filter(([id,a])=>!a.x&&!PAR_ID.has(id)).map(([id,a])=>({...a,id,k:" "+cle(a.n+" "+(a.b||""))}));
+  return [...perso,...l].filter(a=>mots.every(m=>a.k.includes(" "+m))&&!db.aliments[a.id]?.x)
+    .map(a=>{const entier=mots.every(m=>(a.k+" ").includes(" "+m+" ")||(a.k+" ").includes(" "+m+"s "));
+      return [a,(deja.get(a.id)||0)+(a.moi?40:0)+(a.top?mots.every(m=>a.court.includes(" "+m))?a.top:10:0)+(a.k.startsWith(debut)?30:0)+(entier?20:0)-(a.top?0:Math.min(30,a.n.length/3))-(/préemballé/.test(a.n)?3:0)]}).sort((a,b)=>b[1]-a[1]).map(x=>x[0])
+    .filter(a=>{const s=a.b==null?a.id:cle(a.n)+a.v[0];return !vus.has(s)&&vus.add(s)})} // un même produit a souvent plusieurs codes
+const derniere=id=>db.repas.findLast(r=>r.a===id);
+const parDefaut=a=>{const r=derniere(a.id);if(r&&(r.u==="g"||a.po.some(p=>p[0]===r.u)))return{q:r.q,u:r.u};return a.po.length?{q:1,u:a.po[0][0]}:{q:100,u:"g"}};
+const poids=(a,q,u)=>u==="g"?q:q*(a.po.find(p=>p[0]===u)?.[1]||0);
+const ligneA=a=>{const {q,u}=parDefaut(a),g=poids(a,q,u);return `<button class="exo" data-a="aliment" data-v="${esc(a.id)}"><span class="pousse"><b>${esc(a.n)}</b><br><span class="petit doux num">${a.b?esc(a.b)+" · ":""}${esc(quantite({q,u,g}))}</span></span><span class="num">${nk(a.v[0]*g/100)} kcal</span></button>`};
+const lignePlat=p=>`<button class="exo" data-a="plat" data-v="${esc(p.id)}"><span class="pousse"><b>${esc(p.nom)}</b><br><span class="petit doux deuxlignes">${esc(p.l.map(x=>aliment(x.a).n).join(", "))}</span></span><span class="num">${nk(total(p.l,0))} kcal</span></button>`;
+function dessinerAliments(){
+  const crees=Object.entries(db.aliments).filter(([,a])=>a.moi&&!a.x).map(([id,a])=>({...a,id})),q=nut.q.trim(),n=cle(q);
+  $("#pucesA").innerHTML=[["","Tout"],["plats","Mes repas"],["moi","Mes aliments"]].map(([k,t])=>`<button class="puce" data-a="aliments-filtre" data-v="${k}" aria-pressed="${nut.f===k}">${t}</button>`).join("");
+  const plats=db.plats.filter(p=>!n||n.split(" ").every(m=>(" "+cle(p.nom)).includes(" "+m)));let h="";
+  if(nut.f==="plats")h=plats.map(lignePlat).join("")||`<p class="doux" style="margin:20px 0">Pas encore de repas enregistré. Dans ta journée, appuie sur « Enregistrer ce repas » pour le remettre d'un coup un autre jour.</p>`;
+  else if(nut.f==="moi")h=crees.filter(a=>!n||cle(a.n).includes(n)).map(ligneA).join("")||'<p class="doux" style="margin:20px 0">Tu n\'as pas encore créé d\'aliment.</p>';
+  else if(!n){const r=recents().slice(0,15).map(aliment);h=(plats.length?`<h3 style="margin-top:12px">Mes repas</h3>`+plats.slice(0,3).map(lignePlat).join(""):"")+(r.length?`<h3 style="margin-top:16px">Mangés récemment</h3>`+r.map(ligneA).join(""):"");
+    if(r.length<8)h+=`<h3 style="margin-top:16px">Les plus courants</h3>`+["c22010","c13005","c13039","c36018","c9104","c9811","c7001","c32140","c19593","c26039"].filter(i=>!r.some(a=>a.id===i)).map(aliment).map(ligneA).join("")}
+  else{const r=chercher(q);h=plats.slice(0,3).map(lignePlat).join("")+r.slice(0,40).map(ligneA).join("")||'<p class="doux" style="margin:20px 0">Aucun aliment trouvé avec ces mots.</p>';if(r.length>40)h+=`<p class="petit doux" style="margin-top:12px">${nb(r.length-40)} autres : ajoute un mot pour préciser.</p>`}
+  if(!window.CIQUAL)h=`<p class="doux" style="margin:20px 0">La liste d'aliments n'a pas pu se charger. Ferme l'appli et rouvre-la.</p>`+h;
+  $("#listeA").innerHTML=h+`<div class="pile" style="margin-top:16px">${n.length>2&&!nut.f?`<button class="bouton" data-a="off-chercher">${ico("loupe")}Chercher sur Internet</button><div id="offA"></div>`:""}<button class="bouton" data-a="aliment-neuf">${ico("plus")}Créer un aliment</button></div>`;
+  const l=duJour(leJour(),nut.m);
+  $("#piedA").innerHTML=nut.faits?`<button class="bouton fort" data-a="fermer">Terminé · ${pl(nut.faits,"ajout")} · ${nk(total(l,0))} kcal</button>`:"";
+}
+
+/* --- la quantité : ajouter ou modifier --- */
+let por=null;
+function ouvrirQuantite(a,r){por={a,r,m:r?r.m:nut.m||repasDuMoment(),...(r?{q:r.q,u:r.u}:parDefaut(a))};por.q=String(por.q).replace(".",",");dessinerQuantite()}
+const porG=()=>{const q=lire(por.q);return q==null?0:poids(por.a,q,por.u)};
+function dessinerQuantite(){const {a,r}=por,moi=db.aliments[a.id]?.moi;
+  feuille(`<div class="ligne">${r?"":rond("retour","aliments-retour","Retour à la liste",'style="margin-left:-10px"')}<div class="pousse"><h2>${esc(a.n)}</h2><p class="petit doux">${a.b?esc(a.b):a.d&&a.d!==a.n?esc(a.d):""}</p></div>${rond("fermer","fermer","Fermer")}</div>
+  <div class="pas" style="margin:16px 0 4px"><button class="rond" data-a="quantite" data-v="-1" aria-label="Moins">${ico("moins")}</button><input class="champ num" id="qte" data-i="quantite" inputmode="decimal" autocomplete="off" maxlength="6" aria-label="Quantité" value="${esc(por.q)}" style="text-align:center;font-size:26px;font-weight:700;width:130px"><button class="rond" data-a="quantite" data-v="1" aria-label="Plus">${ico("plus")}</button></div>
+  <div class="puces">${[...a.po,["g",1]].map(([u,g])=>`<button class="puce" data-a="unite" data-v="${esc(u)}" aria-pressed="${por.u===u}">${u==="g"?"grammes":esc(u)+` (${nb(g)} g)`}</button>`).join("")}</div>
+  <div class="carte num" id="apports" style="background:var(--creux);margin:12px 0"></div>
+  <p class="petit doux">Repas</p><div class="puces" style="margin-top:4px">${Object.entries(REPAS).map(([k,v])=>`<button class="puce" data-a="quantite-repas" data-v="${k}" aria-pressed="${por.m===k}">${v[0]}</button>`).join("")}</div>
+  <div class="pile" style="margin-top:12px"><button class="bouton fort" data-a="quantite-ok">${r?"Enregistrer":"Ajouter"}</button>${r?'<button class="bouton danger" data-a="mange-suppr">Enlever de ma journée</button>':""}${moi?'<button class="bouton" data-a="aliment-modifier">Modifier cet aliment</button>':""}</div>`);
+  for(const p of document.querySelectorAll(".feuille .puce[aria-pressed=true]"))p.scrollIntoView({block:"nearest",inline:"nearest"});
+  apports()}
+function apports(){const g=porG(),v=por.a.v;$("#apports").innerHTML=`<p style="text-align:center"><b style="font-size:26px">${nk(v[0]*g/100)}</b> kcal <span class="doux petit">pour ${n1(g)} g</span></p><div class="chiffres" style="grid-template-columns:repeat(4,1fr);margin-top:10px">${MACROS.map(([n,i])=>`<span class="petit doux"><b style="color:#fff">${v[i]==null?"–":n1(v[i]*g/100)+" g"}</b>${n}</span>`).join("")}</div>`}
+function validerQuantite(){const q=lire(por.q),g=porG();if(!q||!g||g>5000)return toast("Entre une quantité entre 1 et 5 000 g");
+  const {a,r,u,m}=por,avantR=db.repas,avantA={...db.aliments};garderAliment(a);
+  const x={id:r?r.id:neuf(),j:r?r.j:leJour(),m,a:a.id,q,u,g:Math.round(g*10)/10};
+  db.repas=r?db.repas.map(y=>y===r?x:y):[...db.repas,x];
+  if(!sauver()){db.repas=avantR;db.aliments=avantA;return}
+  dessiner();if(r)return fermer(),toast("Modifié");
+  nut.m=m;nut.faits++;nut.q="";ouvrirAliments(m,true);toast(`${a.n} : ${nk(a.v[0]*g/100)} kcal ajoutées`)}
+
+/* --- créer un aliment, ou recopier une étiquette --- */
+const CHAMPS=[["Calories (kcal)",0],["Protéines (g)",1],["Lipides, matières grasses (g)",2],["Glucides (g)",3],["Fibres (g)",4]];
+function editerAliment(a,code){ // a : l'aliment à modifier, sinon un nouveau
+  const v=x=>x==null?"":esc(String(x).replace(".",","));por={edit:a,code};
+  feuille(`<h2>${a?"Modifier cet aliment":"Créer un aliment"}</h2>${code?`<p class="doux" style="margin-top:6px">Code ${esc(code)}. Recopie l'étiquette une fois : au prochain scan, l'appli le reconnaîtra.</p>`:""}
+  <label class="champnom" style="margin-top:14px" for="aNom">Nom</label><input class="champ" id="aNom" maxlength="80" autocomplete="off" value="${a?esc(a.n):code?"":esc(nut.q)}">
+  <p class="petit doux" style="margin:14px 0 8px">Pour 100 g ou 100 ml (tableau au dos du paquet)</p>
+  ${CHAMPS.map(([n,i])=>`<div class="ligne" style="margin-top:8px"><label class="pousse" for="a${i}">${n}</label><input class="champ num" style="width:110px;text-align:center" id="a${i}" inputmode="decimal" autocomplete="off" maxlength="6" value="${a?v(a.v[i]):""}"></div>`).join("")}
+  <div class="ligne" style="margin-top:16px"><label class="pousse" for="aPo">Poids d'une portion (g)<br><span class="petit doux">Facultatif : un pot, une barre…</span></label><input class="champ num" style="width:110px;text-align:center" id="aPo" inputmode="decimal" autocomplete="off" maxlength="6" value="${a?v(a.po.find(p=>p[0]==="portion")?.[1]):""}"></div>
+  <div class="pile" style="margin-top:20px"><button class="bouton fort" data-a="aliment-ok">Enregistrer</button>${a?'<button class="bouton danger" data-a="aliment-suppr">Supprimer cet aliment</button>':""}<button class="bouton" data-a="aliments-retour">Annuler</button></div>`)}
+function enregistrerAliment(){const nom=$("#aNom").value.trim();if(!nom){$("#aNom").focus();return toast("Donne un nom à l'aliment")}
+  const v=[];for(const [n,i] of CHAMPS){const t=$("#a"+i).value;v[i]=lire(t);if(t.trim()&&v[i]==null){$("#a"+i).focus();return toast("Ce nombre n'est pas valide : "+n)}}
+  if(v[0]==null&&v[1]!=null&&v[2]!=null&&v[3]!=null)v[0]=Math.round(4*v[1]+9*v[2]+4*v[3]+2*(v[4]||0));
+  if(v[0]==null){$("#a0").focus();return toast("Note au moins les calories")}
+  if(v[0]>900||(v[1]||0)+(v[2]||0)+(v[3]||0)+(v[4]||0)>101)return toast("Vérifie : c'est trop pour 100 g");
+  const t=$("#aPo").value,p=lire(t);if(t.trim()&&!p){$("#aPo").focus();return toast("Le poids de la portion n'est pas valide")}
+  const e=por.edit,id=e?e.id:por.code?"b"+por.code:"m"+neuf(),avantA=db.aliments[id];
+  const po=[...(e?e.po.filter(x=>x[0]!=="portion"):[]),...(p?[["portion",p]]:[])];
+  if(e)for(const r of db.repas)if(r.a===id&&r.u!=="g"){const g=po.find(x=>x[0]===r.u)?.[1];if(g)r.g=Math.round(r.q*g*10)/10;else{r.u="g";r.q=r.g}}
+  db.aliments[id]={...(e?avantA:{}),n:nom,v:[...v,...(e?e.v.slice(5):[])],po,moi:1};delete db.aliments[id].x;
+  if(!sauver()){if(avantA)db.aliments[id]=avantA;else delete db.aliments[id];return}
+  dessiner();ouvrirQuantite(aliment(id))}
+
+/* --- le code-barres --- */
+let camera=null;
+function arreterCamera(){if(camera){clearTimeout(camera.t);camera.flux?.getTracks().forEach(t=>t.stop());camera=null}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&camera){arreterCamera();if($("#cam"))etatScan("Caméra arrêtée. Rouvre « Scanner » pour recommencer.")}});
+const chargerLecteur=()=>window.ZXing?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src="lecteur-code.js";s.onload=ok;s.onerror=()=>{s.remove();ko(new Error("lecteur"))};document.head.append(s)});
+let lecteur=null;
+function lireImage(c){ // renvoie le texte du code vu dans l'image, ou null
+  if(!lecteur){lecteur=new ZXing.MultiFormatReader();const F=ZXing.BarcodeFormat;lecteur.setHints(new Map([[ZXing.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.QR_CODE]],[ZXing.DecodeHintType.TRY_HARDER,true]]))}
+  try{return lecteur.decodeWithState(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(c)))).getText()}catch{return null}}
+const cleOk=c=>{const d=[...c].reverse().map(Number);return d.reduce((t,x,i)=>t+x*(i%2?3:1),0)%10===0}; // le dernier chiffre sert à vérifier les autres
+function codeProduit(t){t=String(t).trim();const m=t.match(/(?:^|\/)01\/(\d{14})/);if(m)t=m[1].replace(/^0/,"");t=t.replace(/\s/g,"");if(!/^(\d{8}|\d{12,14})$/.test(t)||!cleOk(t))return null;return t.length===12?"0"+t:t}
+const etatScan=t=>{const e=$("#etatScan");if(e)e.textContent=t};
+async function scanner(m){nut.m=m||nut.m||repasDuMoment();if(!$("#listeA"))nut.faits=0;
+  feuille(`<div class="ligne"><h2 class="pousse">Scanner un code-barres</h2>${rond("fermer","fermer","Fermer")}</div>
+  <div id="cam" class="cam"><video id="video" playsinline muted autoplay aria-label="Image de la caméra"></video><i></i></div><p class="doux" id="etatScan" role="status" style="text-align:center;margin:12px 0">J'ouvre la caméra…</p>
+  <div class="pile"><button class="bouton" data-a="code-photo">Prendre le code en photo</button><div class="ligne"><input class="champ pousse num" id="codeTape" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Ou tape les chiffres" aria-label="Chiffres du code-barres"><button class="bouton" style="width:auto" data-a="code-ok">OK</button></div></div>`);
+  const moi=camera={};
+  try{if(!navigator.mediaDevices?.getUserMedia)throw 0;
+    try{sessionStorage.setItem("fonte.scan",Date.now())}catch{}
+    const flux=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280},height:{ideal:720}}});
+    if(camera!==moi||!$("#video"))return flux.getTracks().forEach(t=>t.stop());
+    moi.flux=flux;$("#video").srcObject=flux;await $("#video").play().catch(()=>{});
+  }catch{if(camera===moi&&$("#cam")){camera=null;$("#cam").style.display="none";etatScan("La caméra n'est pas disponible ici. Prends le code en photo, ou tape ses chiffres.")}return}
+  finally{try{sessionStorage.removeItem("fonte.scan")}catch{}}
+  try{await chargerLecteur()}catch{if(camera===moi)etatScan("Le lecteur de codes n'a pas pu se charger. Tape les chiffres.");return}
+  if(camera!==moi)return;etatScan("Place le code-barres dans le cadre");
+  const c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true});
+  const tour=()=>{if(camera!==moi)return;const v=$("#video");if(v?.videoWidth){const w=v.videoWidth,h=v.videoHeight,L=Math.round(w*.9),H=Math.round(h*.6);c.width=L;c.height=H;x.drawImage(v,(w-L)/2,(h-H)/2,L,H,0,0,L,H);const t=lireImage(c);if(t&&codeLu(t))return}
+    moi.t=setTimeout(tour,120)};tour()}
+function codeLu(t){const code=codeProduit(t);if(!code){etatScan("Ce code ne donne pas le produit. Vise le code à barres, avec des chiffres dessous.");return false}
+  navigator.vibrate?.(60);arreterCamera();trouverProduit(code);return true}
+async function lirePhoto(f){etatScan("Je lis la photo…");
+  try{await chargerLecteur();const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();URL.revokeObjectURL(u);
+    const c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true});let vu=null;
+    for(const max of[1200,800,1800])for(const tourne of[0,1]){if(vu)break;const e=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*e),h=Math.round(im.naturalHeight*e);
+      c.width=tourne?h:w;c.height=tourne?w:h;if(tourne){x.translate(h,0);x.rotate(Math.PI/2)}x.drawImage(im,0,0,w,h);vu=lireImage(c);await new Promise(r=>setTimeout(r))}
+    if(!$("#etatScan"))return;if(vu)codeLu(vu);else etatScan("Je ne vois pas de code sur la photo. Approche-toi, bien en face, ou tape les chiffres.")
+  }catch{etatScan("Photo illisible. Essaie encore, ou tape les chiffres.")}}
+/* une fiche Open Food Facts devient un aliment de l'appli */
+function depuisOFF(p){const x=p.nutriments||{},v=k=>{const n=x[k+"_100g"];return n==null||n===""||!Number.isFinite(+n)||+n<0?null:Math.round(+n*100)/100};
+  let k=v("energy-kcal");if(k==null&&v("energy")!=null)k=Math.round(v("energy")/4.184);const nom=String(p.product_name_fr||p.product_name||"").trim().slice(0,80);
+  if(k==null||k>950||!nom||!/^\d{8,14}$/.test(p.code))return null;const mg=c=>v(c)==null?null:v(c)*1000,s=+p.serving_quantity;
+  return{id:"b"+p.code,n:nom,b:String(p.brands||"").split(",")[0].trim().slice(0,40),v:[Math.round(k),v("proteins"),v("fat"),v("carbohydrates"),v("fiber"),mg("calcium"),mg("iron"),mg("zinc"),mg("magnesium"),mg("cholesterol")],po:s>0&&s<=2000?[["portion",Math.round(s*10)/10]]:[]}}
+const OFF="https://world.openfoodfacts.org",CH="code,product_name,product_name_fr,brands,serving_quantity,nutriments";
+const demander=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(12000)});if(!r.ok&&r.status!==404)throw new Error(r.status);return r.json()};
+async function trouverProduit(code){const id="b"+code;catalogue();
+  if((db.aliments[id]&&!db.aliments[id].x)||PAR_ID.has(id))return ouvrirQuantite(aliment(id));
+  feuille(`<h2>Code ${esc(code)}</h2><p class="doux" id="attente" role="status" style="margin:16px 0">Je cherche ce produit sur Internet…</p><button class="bouton" data-a="fermer">Annuler</button>`);
+  const ici=$("#attente");let a=null,panne=false;
+  try{const d=await demander(`${OFF}/api/v2/product/${code}.json?fields=${CH}`);a=d.product&&depuisOFF({...d.product,code})}catch{panne=true}
+  if(!ici.isConnected)return;
+  if(a){enLigne.set(id,a);return ouvrirQuantite(a)}
+  menu(panne?"Pas de réponse d'Internet":"Produit inconnu",panne?"Ce produit n'est pas dans la liste de l'appli, et je n'ai pas pu joindre Open Food Facts.":"Open Food Facts n'a pas les calories de ce produit.",[["Recopier l'étiquette",()=>editerAliment(null,code),"fort"],...(panne?[["Réessayer",()=>trouverProduit(code)]]:[]),["Scanner un autre produit",()=>scanner()]])}
+async function chercherOFF(){const q=nut.q.trim(),d=$("#offA");d.innerHTML='<p class="doux" role="status">Je cherche…</p>';
+  try{const r=await demander(`${OFF}/cgi/search.pl?action=process&json=1&search_simple=1&page_size=30&search_terms=${encodeURIComponent(q)}&tagtype_0=countries&tag_contains_0=contains&tag_0=france&fields=${CH}`);
+    if(!d.isConnected)return;const l=(r.products||[]).map(depuisOFF).filter(Boolean);for(const a of l)enLigne.set(a.id,a);
+    d.innerHTML=l.length?l.map(ligneA).join("")+'<p class="petit doux" style="margin-top:8px">Fiches Open Food Facts, remplies par des volontaires : vérifie avec l\'étiquette.</p>':'<p class="doux">Rien trouvé sur Internet non plus.</p>'
+  }catch{if(d.isConnected)d.innerHTML=`<p class="doux">Internet ne répond pas${window.claude?.use?" : dans ce lien, l'appli n'a pas le droit d'y aller. Ça marchera quand elle sera installée sur ton iPhone":". Réessaie dans une minute"}.</p>`}}
+
+/* --- l'analyse du jour --- */
+const P_NUT={s7:["7 derniers jours",7],m1:["30 derniers jours",30],m3:["3 derniers mois",91]};
+function tendances(){const u=vue("nut","0"),i=+u.m,B=buts(),M={0:"Calories",1:"Protéines",2:"Lipides",3:"Glucides",4:"Fibres"},but=i?B[MACROS[i-1][2]]:B.kcal;
+  const parJour=new Map();for(const r of db.repas)parJour.set(r.j,(parJour.get(r.j)||0)+apport(r,i));
+  const points=per=>{const n=P_NUT[per][1],sem=per==="m3",l=[];
+    if(!sem){for(let k=n-1;k>=0;k--){const j=decale(auj(),-k);l.push({t:new Date(j+"T12:00").getTime(),v:parJour.get(j)||0})}return l}
+    for(let k=12;k>=0;k--){const d=lundi(Date.now());d.setDate(d.getDate()-7*k);const v=[...Array(7)].map((_,x)=>parJour.get(decale(dateISO(d),x))).filter(Boolean);l.push({t:d.getTime(),v:v.length?v.reduce((a,b)=>a+b,0)/v.length:0})}return l};
+  const per=u.p||"s7",notes=points(per).filter(p=>p.v),moy=notes.length?notes.reduce((t,p)=>t+p.v,0)/notes.length:0;
+  return `<div class="section"><h2>Mes tendances</h2></div>`+graphe("nut",db.repas.map(r=>({t:0,v:1})),{titre:M[i]+" par jour",unite:i?"g":"kcal",ecrire:v=>nk(v)+(i?" g":" kcal"),barres:true,per:"s7",P:P_NUT,points,but,mesures:M,vide:"Note tes repas pour voir tes tendances",
+    nom:(t,p,c)=>p==="s7"&&c?new Date(t).toLocaleDateString("fr-FR",{weekday:"short"}):(p==="m3"&&!c?"sem. du ":"")+jourCourt(t)})+(notes.length?`<p class="petit doux" style="margin-top:8px">Moyenne : ${nk(moy)} ${i?"g":"kcal"} par jour, sur les ${per==="m3"?"semaines":"jours"} où tu as noté tes repas. La ligne en pointillé est ton objectif.</p>`:"")}
+PAGES.analyse=()=>{const j=leJour(),l=duJour(j,nut.filtre),B=buts(j),k=total(l,0),T=[...l].sort((a,b)=>apport(b,0)-apport(a,0)).filter(r=>apport(r,0)>0).slice(0,5);
+  const sans=new Set(l.filter(r=>MINERAUX.some(([,i])=>aliment(r.a).v[i]==null)).map(r=>r.a)).size;
+  const barre=(n,v,but,u)=>`<div class="apport"><span class="ligne"><span class="pousse">${n}</span><span class="num doux">${u==="g"?nk(v):n1(v)} / ${nb(but)} ${u}</span><b class="num">${Math.round(v/but*100)} %</b></span>${jauge(v,but)}</div>`;
+  return `<div class="barre">${rond("retour","fermer-ecran","Retour")}<span class="pousse" style="text-align:center">${nomJour(j)}</span>${rond("reglage","buts","Mes objectifs")}</div>
+  <div class="puces">${[["","Toute la journée"],...Object.entries(REPAS).map(([k,v])=>[k,v[0]])].map(([k,n])=>`<button class="puce" data-a="analyse-repas" data-v="${k}" aria-pressed="${nut.filtre===k}">${n}</button>`).join("")}</div>
+  <div class="carte" style="margin-top:12px"><div class="ligne">${anneau(k,B.kcal)}<div class="pousse"><b class="num" style="font-size:26px">${nk(k)}</b> <span class="doux">kcal</span><br><span class="doux num">${nut.filtre?`sur ${nk(B.kcal)} pour la journée`:reste(k,B.kcal)}</span></div></div>${MACROS.map(([n,i,c])=>barre(n,total(l,i),B[c],"g")).join("")}</div>
+  ${T.length?`<div class="section"><h2>Ce qui apporte le plus</h2></div><div class="carte liste">${T.map(r=>`<div class="record"><span class="pousse">${esc(aliment(r.a).n)}</span><span class="num doux">${nk(apport(r,0))} kcal</span><b class="num">${Math.round(apport(r,0)/k*100)} %</b></div>`).join("")}</div>`:""}
+  <div class="section"><h2>Minéraux et cholestérol</h2></div><div class="carte" style="padding-top:4px">${MINERAUX.map(([n,i,b])=>barre(n,total(l,i),b,"mg")).join("")}${sans?`<p class="petit doux" style="margin-top:14px">En réalité c'est un peu plus : ${sans>1?nb(sans)+" aliments n'indiquent":"un aliment n'indique"} pas tout.</p>`:""}</div>
+  ${tendances()}`};
+
+/* --- mes objectifs --- */
+let uneSemaine=false;
+function infoButs(){const k=lire($("#oKcal").value),p=db.programme,a=ecartDu(),L=[];
+  if(uneSemaine)L.push(`Jusqu'au ${jourLong(a?a.au:decale(auj(),6))}. Ensuite, tu reviens à ${nk(butsFixes().kcal)} kcal.`);
+  if(p&&k>=800&&k<=8000){const kg=poidsActuel(),v=((depenseReelle()||depense({...p,kg0:kg,...(p.gras?{gras:Math.max(3,grasA(p,kg))}:{})},kg,p.etapes.at(-1).pas))-k)*7/7700;
+    L.push(Math.abs(v)<.1?"Avec ces calories, ton poids devrait rester stable.":`Avec ces calories, ton poids devrait ${v>0?"baisser":"monter"} d'environ ${kg1(Math.abs(v))} par semaine.`);
+    if(k<PLANCHER[p.sexe])L.push(`Attention : c'est moins que le minimum conseillé, ${nk(PLANCHER[p.sexe])} kcal.`)}
+  $("#oInfo").textContent=L.join(" ")}
+function editerButs(){const B=buts();uneSemaine=!!ecartDu();const c=(id,n,v,u)=>`<div class="ligne" style="margin-top:10px"><label class="pousse" for="${id}">${n}</label><input class="champ num" style="width:110px;text-align:center" id="${id}" ${id==="oKcal"?'data-i="but-kcal"':""} inputmode="decimal" autocomplete="off" maxlength="5" value="${v}"><span class="doux" style="width:34px">${u}</span></div>`;
+  feuille(`<h2>Mes objectifs par jour</h2><p class="doux petit" style="margin-top:6px">Écris tes calories : le reste se calcule tout seul, et tu peux corriger chaque ligne.${db.programme?" Ton programme et Fuel changent ensemble.":""}</p><div class="puces" style="flex-wrap:wrap;overflow:visible">${[["","À partir de maintenant"],["1","Cette semaine seulement"]].map(([v,n])=>`<button class="puce" data-a="buts-duree" data-v="${v}" aria-pressed="${uneSemaine===!!v}">${n}</button>`).join("")}</div>${c("oKcal","Calories",B.kcal,"kcal")}${MACROS.map(([n,,k])=>c("o-"+k,n,B[k],"g")).join("")}
+  <p class="petit doux" id="oInfo" style="margin-top:14px" aria-live="polite"></p>
+  <div class="pile" style="margin-top:16px"><button class="bouton fort" data-a="buts-ok">Enregistrer</button>${ecartDu()?`<button class="bouton" data-a="buts-normal">Revenir à ${nk(butsFixes().kcal)} kcal maintenant</button>`:""}<button class="bouton" data-a="fermer">Annuler</button></div>`);infoButs()}
+
+const ACT_NUT={
+  "jour-moins":()=>{nut.j=decale(leJour(),-1);dessiner()},"jour-plus":()=>{const j=decale(leJour(),1);nut.j=j>=auj()?null:j;dessiner()},
+  "jour-choix":()=>{suite=[()=>{const j=$("#jourN").value;if(!j||j>auj())return toast("Choisis une date, au plus tard aujourd'hui");nut.j=j===auj()?null:j;fermer();dessiner()},()=>{nut.j=null;fermer();dessiner()}];
+    feuille(`<h2>Voir un autre jour</h2><input class="champ" style="margin-top:16px" id="jourN" type="date" aria-label="Jour" max="${auj()}" value="${leJour()}"><div class="pile" style="margin-top:20px"><button class="bouton fort" data-a="suite" data-v="0">Voir ce jour</button><button class="bouton" data-a="suite" data-v="1">Aujourd'hui</button><button class="bouton" data-a="fermer">Annuler</button></div>`)},
+  analyse:()=>{nut.filtre="";ouvrir("analyse")},"analyse-repas":d=>{nut.filtre=d.v;const x=$(".puces").scrollLeft;dessiner();$(".puces").scrollLeft=x},
+  manger:d=>{nut.m=null;ouvrirAliments(d.v)},"aliments-retour":()=>ouvrirAliments(null,true),"aliments-filtre":d=>{nut.f=d.v;dessinerAliments();$("#listeA").scrollTop=0},
+  aliment:d=>ouvrirQuantite(aliment(d.v)),mange:d=>{const r=db.repas.find(x=>x.id===d.v);ouvrirQuantite(aliment(r.a),r)},
+  quantite:d=>{const q=lire(por.q)||0,pas=por.u==="g"?10:.5;por.q=nb(Math.max(pas,q+pas*d.v)).replace(/\s/g,"");$("#qte").value=por.q;apports()},
+  unite:d=>{const g=porG();por.u=d.v;por.q=d.v==="g"?String(Math.round(g)||100):"1";dessinerQuantite()},
+  "quantite-repas":d=>{por.m=d.v;for(const b of document.querySelectorAll('[data-a="quantite-repas"]'))b.setAttribute("aria-pressed",b.dataset.v===d.v)},
+  "quantite-ok":validerQuantite,"mange-suppr":()=>{const r=por.r,i=db.repas.indexOf(r);db.repas=db.repas.filter(x=>x!==r);if(!sauver()){db.repas.splice(i,0,r);return}fermer();dessiner();toast("Enlevé")},
+  "aliment-neuf":()=>editerAliment(),"aliment-modifier":()=>editerAliment(aliment(por.a.id)),"aliment-ok":enregistrerAliment,
+  "aliment-suppr":()=>{const a=por.edit;menu("Supprimer cet aliment ?","Il disparaît de la recherche. Tes journées passées ne changent pas.",[["Supprimer",()=>{db.aliments[a.id].x=1;sauver();ouvrirAliments(null,true);dessiner()},"danger"]])},
+  scanner:d=>{if(!d.v&&!$("#listeA"))nut.m=null;scanner(d.v)},"code-photo":()=>$("#photo").click(),"code-ok":()=>{const c=codeProduit($("#codeTape").value);if(!c)return toast("Vérifie les chiffres : ce code n'est pas complet");arreterCamera();trouverProduit(c)},
+  "off-chercher":chercherOFF,
+  "plat-garder":d=>{const l=duJour(leJour(),d.v);suite=[()=>{const nom=$("#nomPlat").value.trim();if(!nom)return toast("Donne un nom à ce repas");const p={id:neuf(),nom,l:l.map(({a,q,u,g})=>({a,q,u,g}))};db.plats.push(p);if(!sauver()){db.plats.pop();return}fermer();toast("Repas enregistré : tu le retrouveras dans « Chercher »")}];
+    feuille(`<h2>Enregistrer ce repas</h2><p class="doux" style="margin-top:6px">${esc(l.map(x=>aliment(x.a).n).join(", "))}</p><label class="champnom" style="margin-top:14px" for="nomPlat">Nom</label><input class="champ" id="nomPlat" maxlength="60" autocomplete="off" placeholder="Mon ${REPAS[d.v][0].toLowerCase()}"><div class="pile" style="margin-top:20px"><button class="bouton fort" data-a="suite" data-v="0">Enregistrer</button><button class="bouton" data-a="fermer">Annuler</button></div>`);$("#nomPlat").focus()},
+  plat:d=>{const p=db.plats.find(x=>x.id===d.v),m=nut.m;menu(p.nom,p.l.map(x=>`${aliment(x.a).n} (${n1(x.g)} g)`).join(", ")+`. Total : ${nk(total(p.l,0))} kcal.`,[["Ajouter "+REPAS[m][2],()=>{const a=db.repas;db.repas=[...a,...p.l.map(x=>({id:neuf(),j:leJour(),m,...x}))];if(!sauver()){db.repas=a;return}nut.faits+=p.l.length;nut.q="";dessiner();ouvrirAliments(m,true);toast(p.nom+" ajouté")},"fort"],
+    ["Supprimer ce repas enregistré",()=>{db.plats=db.plats.filter(x=>x!==p);sauver();ouvrirAliments(m,true)},"danger"]])},
+  buts:editerButs,"buts-ok":()=>{const k=lire($("#oKcal").value),b={kcal:k};if(!k||k<800||k>8000)return toast("Entre des calories entre 800 et 8 000");for(const [n,,c] of MACROS){b[c]=lire($("#o-"+c).value);if(!b[c]||b[c]>1000)return toast("Vérifie la ligne : "+n)}
+    if(uneSemaine)return essayer(()=>poserEcart(b,ecartDu()?.au),"C'est changé pour cette semaine");
+    essayer(()=>{finirEcart();db.reglages.but=b;const e=db.programme?.etapes.at(-1);if(e&&e.kcal!==k)changerEtape(k,e.pas)},"Objectifs enregistrés")},
+  "buts-duree":d=>{uneSemaine=!!d.v;for(const x of document.querySelectorAll('[data-a="buts-duree"]'))x.setAttribute("aria-pressed",x.dataset.v===d.v);infoButs()},
+  "buts-normal":()=>essayer(finirEcart,`Retour à ${nk(butsFixes().kcal)} kcal`)
+};
+
+/* ===== 5 quater. LE PROGRAMME =====
+   db.programme : {but, sexe, age, taille, gras, sem: séances par semaine, t0: départ, kg0, cible, semaines, voulu, etapes:[{t,kcal,pas,kg}]}
+   Une étape = les calories et les pas à partir de ce jour-là. Tout est calculé ici, sans IA et sans Internet. */
+const BUTS={perte:"Perdre du gras",maintien:"Me maintenir",prise:"Prendre du muscle"};
+const PLANCHER={h:1500,f:1200}; // l'appli ne propose jamais moins de calories
+const SEM=7*864e5,a50=x=>Math.round(x/50)*50;
+const midi=t=>new Date(t).setHours(12,0,0,0),joursAvant=t=>Math.round((midi(Date.now())-midi(t))/864e5);
+const moyenne=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:null;
+const kg1=x=>nb(Math.round(x*10)/10)+" kg";
+let bp=null; // le programme en train d'être rempli
+
+/* --- les calculs --- */
+// calories dépensées par jour : le corps au repos (Mifflin-St Jeor, ou Katch-McArdle si le taux de gras est connu) + la vie de tous les jours + les pas + les séances
+function depense(p,kg,pas,k=0){
+  const base=p.gras?370+21.6*(p.kg0*(1-p.gras/100)-.2*(p.kg0-kg)):10*kg+6.25*p.taille-5*p.age+(p.sexe==="h"?5:-161);
+  return(base*1.25+.000375*kg*pas+p.sem/7*3.5*kg)*(p.but==="perte"?1-.05*Math.min(1,k/8):1)} // au régime, le corps économise un peu
+// le poids attendu, semaine après semaine ; au début c'est surtout de l'eau qui bouge
+function prevoir(p,n){
+  const eau=k=>p.but==="maintien"?0:(p.but==="perte"?-1:1)*p.kg0*.01*(1-Math.exp(-k)),l=[{t:p.t0,v:p.kg0}];let kg=p.kg0,e=p.etapes[0];
+  for(let k=1;k<=n;k++){const t=p.t0+k*SEM,f=p.etapes.findLast(x=>x.t<=t-SEM/2)||e,saut=f!==e?{t:f.t,v:f.kg}:null;if(saut){e=f;kg=e.kg-eau(k-1)}
+    let plus=0;if(p===db.programme&&db.ecarts.length)for(let i=0;i<7;i++){const x=ecartDu(dateISO(t-SEM+i*864e5));if(x)plus+=x.but.kcal-e.kcal} // les semaines à part comptent aussi
+    kg-=((depense(p,kg,e.pas,k-1)-e.kcal)*7-plus)/7700;l.push({t,v:kg+eau(k),saut})} // saut : on repart du vrai poids quand les objectifs changent
+  return l}
+function calculer(p,pas){ // les calories pour arriver au but dans le temps voulu, sans jamais aller trop vite
+  const T=depense(p,p.kg0,pas),essai=(kcal,n)=>prevoir({...p,etapes:[{t:p.t0,kcal,pas,kg:p.kg0}]},n);
+  if(p.but==="maintien")return{kcal:a50(T),semaines:12};
+  const perte=p.but==="perte";let a=perte?Math.max(PLANCHER[p.sexe],T*.7,T-1000):T,b=perte?Math.max(a,T):T*1.12;
+  for(let i=0;i<30;i++){const m=(a+b)/2;if(essai(m,p.voulu).at(-1).v>p.cible)b=m;else a=m}
+  const kcal=perte?Math.max(PLANCHER[p.sexe],a50(a)):a50(a),n=essai(kcal,104).findIndex(x=>perte?x.v<=p.cible+.1:x.v>=p.cible-.1);
+  return{kcal,semaines:n<0?null:Math.abs(n-p.voulu)<2?p.voulu:n}}
+function butsProg(p,kcal){const ref=p.but==="perte"?p.cible:p.kg0;
+  const pr=Math.round(Math.min(ref*(p.but==="perte"?2:1.8),kcal*.1,200)/5)*5,l=Math.round(Math.min(Math.max(.7*ref,kcal*.25/9),kcal*.35/9));
+  return{kcal,p:pr,l,g:Math.max(0,Math.round((kcal-4*pr-9*l)/4)),f:30}}
+const grasA=(p,kg)=>(p.kg0*p.gras/100-.8*(p.kg0-kg))/kg*100; // à peu près 80 % de ce qu'on perd est du gras
+const poidsDepuis=(t,n)=>db.poids.filter(x=>midi(x.t)>=midi(t)&&joursAvant(x.t)>=0&&joursAvant(x.t)<n);
+const poidsActuel=()=>moyenne(poidsDepuis(0,7).map(x=>x.kg))??db.poids[0]?.kg??db.programme.kg0;
+function pente(l){ // en kilos par semaine : la droite qui passe au mieux entre les points
+  const x=l.map(p=>-joursAvant(p.t)/7),mx=moyenne(x),my=moyenne(l.map(p=>p.kg)),d=x.reduce((s,v)=>s+(v-mx)**2,0);
+  return d?x.reduce((s,v,i)=>s+(v-mx)*(l[i].kg-my),0)/d:0}
+function mange(n){ // les jours finis où les repas ont l'air notés en entier
+  const J=new Map();for(const r of db.repas){const j=joursAvant(new Date(r.j+"T12:00").getTime());if(j>=1&&j<=n)J.set(r.j,(J.get(r.j)||0)+apport(r,0))}
+  const v=[...J.values()].filter(k=>k>=800);return{jours:v.length,moy:moyenne(v)||0}}
+function depenseReelle(){const l=poidsDepuis(0,21),m=mange(21);return l.length>=6&&m.jours>=14?m.moy-pente(l)*1100:null}
+
+const finPrevue=p=>{if(p.etapes.length<2||p.but==="maintien")return p.semaines;const l=prevoir(p,156),k=l.findLastIndex(x=>x.saut),n=l.findIndex((x,i)=>i>=k&&(p.but==="perte"?x.v<=p.cible+.1:x.v>=p.cible-.1));return n<1?null:n};
+
+/* --- le bilan : où j'en suis, et quoi changer --- */
+function changerEtape(kcal,pas){const p=db.programme,e=p.etapes.at(-1);
+  if(joursAvant(e.t)<=0)Object.assign(e,{kcal,pas});else p.etapes.push({t:Date.now(),kcal,pas,kg:poidsActuel()})}
+function essayer(f,mot){const a=JSON.stringify([db.programme||null,db.reglages,db.ecarts]);f();if(!sauver()){[db.programme,db.reglages,db.ecarts]=JSON.parse(a);return}fermer();dessiner(false);toast(mot)}
+const ajuster=(kcal,pas)=>()=>essayer(()=>{finirEcart();changerEtape(kcal,pas);if(butsFixes().kcal!==kcal)db.reglages.but=butsA(kcal)},"C'est changé. Prochain bilan dans 3 semaines");
+function versMaintien(){const p=db.programme,kg=poidsActuel(),q={...p,but:"maintien",...(p.gras?{gras:Math.max(3,grasA(p,kg))}:{}),t0:Date.now(),kg0:kg,cible:kg,semaines:12},pas=p.etapes.at(-1).pas;
+  const kcal=Math.max(PLANCHER[p.sexe],a50(depenseReelle()||depense(q,kg,pas)));essayer(()=>{finirEcart();q.etapes=[{t:q.t0,kcal,pas,kg}];db.programme=q;db.reglages.but=butsProg(q,kcal)},"Programme de maintien lancé")}
+function bilan(){
+  const p=db.programme,e=p.etapes.at(-1),j=joursAvant(e.t),sem=Math.floor(joursAvant(p.t0)/7)+1,perte=p.but==="perte",s7=poidsDepuis(p.t0,7),m7=moyenne(s7.map(x=>x.kg));
+  const moins=e.kcal-150>=PLANCHER[p.sexe]?e.kcal-150:e.kcal>PLANCHER[p.sexe]?PLANCHER[p.sexe]:0,plusPas=e.pas+2000<=15000?e.pas+2000:0;
+  if(p.but!=="maintien"&&s7.length>1&&(perte?m7<=p.cible+.2:m7>=p.cible-.2))return{titre:"Objectif atteint, bravo !",texte:`Ta moyenne de la semaine est à ${kg1(m7)}. Maintenant, on garde ce résultat. Les premiers jours, ton poids peut remonter d'environ 1 kg : c'est de l'eau, pas du gras.`,boutons:[["Passer au maintien",versMaintien,"fort"]]};
+  if(j<21){const manque=3-s7.length;return{titre:"Semaine "+sem,texte:(p.etapes.length>1?"Tu as changé tes objectifs il y a peu. Il faut 3 semaines pour voir si ça marche.":sem>2?"Garde le même plan. Ton poids monte et descend d'un jour à l'autre : seule la moyenne compte.":perte?"Au début, le poids descend souvent vite : c'est surtout de l'eau. Ensuite ça ralentit, et c'est normal.":p.but==="prise"?"Au début, le poids peut monter vite : c'est surtout de l'eau.":"Garde ces calories et regarde si ton poids reste stable.")+
+      ` ${p.etapes.length>1?"Prochain":"Premier"} bilan le ${new Date(e.t+3*SEM).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}.`+(manque>0?` Cette semaine, pèse-toi encore ${manque===1?"un matin":manque+" matins"}.`:""),boutons:[]}}
+  const l=poidsDepuis(e.t,21);
+  if(l.length<6||joursAvant(l.at(-1).t)-joursAvant(l[0].t)<13)return{titre:"Il me manque des pesées",texte:`Pour faire ton bilan, il faut au moins 6 pesées sur les 3 dernières semaines. Tu en as ${l.length||"zéro"}. Pèse-toi 3 matins par semaine, à jeun, après les toilettes.`,boutons:[]};
+  const s=pente(l),r=s/p.kg0*100,vite=kg1(Math.abs(s))+" par semaine",m=mange(14),vise=moyenne([...Array(14)].map((_,i)=>ecartDu(decale(auj(),-i-1))?.but.kcal??e.kcal)),n=db.seances.filter(x=>joursAvant(x.debut)<21).length,prevu=p.sem*3;
+  const suivi=m.jours<10?` Mais tu n'as noté tes repas que ${pl(m.jours,"jour")} sur 14. Commence par tout noter pendant une semaine, avec l'huile, les sauces et les boissons : c'est souvent là que ça se cache.`
+    :perte&&m.moy>vise*1.07?` Mais tu manges en moyenne ${nk(m.moy)} kcal, au-dessus de tes ${nk(vise)}. Reviens d'abord à ton objectif pendant 2 semaines.`
+    :!perte&&p.but==="prise"&&m.moy<vise*.93?` Mais tu manges en moyenne ${nk(m.moy)} kcal, en dessous de tes ${nk(vise)}. Atteins d'abord ton objectif.`:"";
+  const salle=n<prevu-2?` Côté salle, tu as fait ${pl(n,"séance")} sur ${prevu} prévues.`:"";
+  if(perte){
+    if(r>-.25)return{titre:"Ton poids ne descend plus",texte:`Depuis 3 semaines, ta moyenne ne baisse presque plus. C'est un plateau, et c'est normal.${suivi||" Tu suis bien ton plan, donc c'est le moment de le changer un peu. Choisis une seule chose."}${salle}${moins||plusPas?"":" Tu es déjà au minimum de calories : fais une pause de 2 semaines au maintien, puis reprends."}`,
+      boutons:[...(moins?[[`${suivi?"Changer quand même : ":"Baisser à "}${nk(moins)} kcal par jour`,ajuster(moins,e.pas),suivi?"":"fort"]]:[]),...(plusPas?[[`${suivi?"Changer quand même : ":"Marcher "}${nk(plusPas)} pas par jour`,ajuster(e.kcal,plusPas)]]:[]),...(moins||plusPas?[]:[["Passer au maintien",versMaintien,"fort"]])]};
+    if(r<-1.2&&(j>=28||p.etapes.length>1))return{titre:"Tu perds trop vite",texte:`Tu perds ${vite}. À ce rythme, tu risques de perdre aussi du muscle. Mange un peu plus.`,boutons:[[`Monter à ${nk(e.kcal+150)} kcal par jour`,ajuster(e.kcal+150,e.pas),"fort"]]};
+    return{titre:"Tu es dans le bon rythme",texte:`Tu perds ${vite}. Ne change rien.${salle}`,boutons:[]}}
+  if(p.but==="prise"){
+    if(r<.05)return{titre:"Ton poids ne monte pas",texte:`Depuis 3 semaines, ta moyenne ne bouge pas.${suivi||" Il faut manger un peu plus."}${salle}`,boutons:[[`Monter à ${nk(e.kcal+150)} kcal par jour`,ajuster(e.kcal+150,e.pas),suivi?"":"fort"]]};
+    if(r>.6&&j>=28)return{titre:"Tu prends trop vite",texte:`Tu prends ${vite}. Au-delà d'un certain rythme, c'est surtout du gras.`,boutons:[[`Baisser à ${nk(e.kcal-150)} kcal par jour`,ajuster(e.kcal-150,e.pas),"fort"]]};
+    return{titre:"Tu es dans le bon rythme",texte:`Tu prends ${vite}. Ne change rien.${salle}`,boutons:[]}}
+  if(Math.abs(r)<.25)return{titre:"Ton poids est stable",texte:`C'est exactement le but. Ne change rien.${salle}`,boutons:[]};
+  const k=r>0?Math.max(PLANCHER[p.sexe],e.kcal-100):e.kcal+100;
+  return{titre:r>0?"Ton poids monte un peu":"Ton poids baisse un peu",texte:`Il ${r>0?"monte":"baisse"} de ${vite}.`,boutons:k===e.kcal?[]:[[`${r>0?"Baisser":"Monter"} à ${nk(k)} kcal par jour`,ajuster(k,e.pas),"fort"]]}}
+
+/* --- quoi manger : une journée d'exemple, avec des quantités calculées pour mes objectifs ---
+   p : la quantité suit les protéines ; g : elle suit les calories ; x : un extra, plus petit ou plus gros selon les calories */
+const JOURNEES={viande:["Avec viande",{pdj:[["c19644",200,"p"],["c32140",50,"g"],["c13005",120,"x"]],dej:[["c36018",140,"p"],["c9125",180,"g"],["c20351",200],["c17270",10]],gou:[["c13039",150],["c15000",20,"x"]],din:[["c6251",100,"p"],["c4003",250,"g"],["c20030",200],["c17270",10,"x"]]}],
+  sans:["Sans viande",{pdj:[["c19644",300,"p"],["c32140",50,"g"],["c13005",120,"x"]],dej:[["c22502",110],["c20587",180,"g"],["c20351",200]],gou:[["c19644",250,"p"],["c13039",150]],din:[["c20904",180,"p"],["c9811",180,"g"],["c20021",200],["c17270",10,"x"]]}]};
+let genre="viande";
+function journee(B){
+  const J=JOURNEES[genre][1],fx=Math.min(2,Math.max(.4,(B.kcal-1100)/800)),L=Object.entries(J).flatMap(([m,l])=>l.map(([a,g,s])=>({m,a:aliment(a),g:s==="x"?g*fx:g,s:s==="x"?undefined:s}))),som=(s,i)=>L.filter(x=>x.s===s).reduce((t,x)=>t+(x.a.v[i]||0)*x.g/100,0);
+  const [Pp,Pg,P0]=["p","g",undefined].map(s=>som(s,1)),[Kp,Kg,K0]=["p","g",undefined].map(s=>som(s,0)),D=Pp*Kg-Pg*Kp,lim=x=>Math.min(3,Math.max(.2,x));
+  const fp=Math.max(.5,lim(((B.p-P0)*Kg-Pg*(B.kcal-K0))/D)),fg=lim((B.kcal-K0-fp*Kp)/Kg);
+  for(const x of L){const g=x.g*(x.s==="p"?fp:x.s==="g"?fg:1),pas=g<30?5:10;x.g=Math.round(g/pas)*pas}
+  return L}
+
+/* --- la page --- */
+const dateCourte=t=>new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+function etapesProg(p,n){if(p.but==="maintien")return[];
+  const perte=p.but==="perte",f=Math.max(3,Math.round(n*.75));
+  return[[1,2,"Mise en route",perte?"Note tout ce que tu manges et pèse-toi 3 matins par semaine. Le poids descend vite, c'est surtout de l'eau.":"Note tout ce que tu manges. Le poids peut monter vite, c'est surtout de l'eau."],
+    ...(n>3?[[3,f,"Rythme de croisière",perte?"La perte devient plus lente et plus régulière. À la salle, garde tes charges lourdes. Bilan toutes les 3 semaines.":"Essaie d'ajouter une répétition ou un peu de poids chaque semaine. Bilan toutes les 3 semaines."]]:[]),
+    ...(n>f?[[f+1,n,"Dernière ligne droite",perte?"C'est la partie la plus lente. La faim et la fatigue montent : dors bien, mange des légumes et des protéines à chaque repas.":"Garde le rythme et surveille ton tour de taille."]]:[]),
+    [n+1,n+4,"Stabiliser",perte?"Tu remontes au maintien pour garder le résultat. C'est l'étape que beaucoup oublient.":"Tu reviens au maintien pour garder le muscle gagné."]]}
+const champP=(k,n,u,x="")=>`<div class="ligne" style="margin-top:10px"><label class="pousse" for="p-${k}">${n}</label><input class="champ num" style="width:104px;text-align:center" id="p-${k}" data-i="prog" data-c="${k}" inputmode="decimal" autocomplete="off" maxlength="6" value="${esc(bp[k])}" ${x}><span class="doux" style="width:34px">${u}</span></div>`;
+const pucesP=(k,o)=>`<div class="puces" style="flex-wrap:wrap">${Object.entries(o).map(([v,n])=>`<button class="puce" data-a="prog-puce" data-c="${k}" data-v="${v}" aria-pressed="${bp[k]===v}">${n}</button>`).join("")}</div>`;
+function remplirProg(){const p=db.programme,e=p?.etapes.at(-1),f=x=>x==null?"":String(Math.round(x*10)/10).replace(".",","),r=db.seances.filter(s=>joursAvant(s.debut)<28).length;
+  bp={but:p?.but||"perte",sexe:p?.sexe||"",age:f(p?.age),taille:f(p?.taille),kg:db.poids[0]&&joursAvant(db.poids[0].t)<15?f(db.poids[0].kg):"",cible:p&&p.but!=="maintien"?f(p.cible):"",voulu:p&&p.but!=="maintien"?f(p.voulu):"12",gras:"",pas:f(e?.pas),sem:p?f(p.sem):r?String(Math.max(1,Math.round(r/4))):""}}
+function pageFormulaire(){return `<div class="barre">${rond("retour","prog-retour","Retour")}<span class="pousse" style="text-align:center">Mon programme</span><span style="width:44px"></span></div>
+  <h2>Mon but</h2>${pucesP("but",BUTS)}
+  <h2 style="margin-top:24px">Moi</h2>${pucesP("sexe",{h:"Homme",f:"Femme"})}${champP("age","Âge","ans")}${champP("taille","Taille","cm")}${champP("kg","Poids actuel","kg")}
+  ${champP("gras","Taux de gras, si tu le connais","%")}
+  ${bp.but==="maintien"?"":`<h2 style="margin-top:24px">Mon objectif</h2>${champP("cible","Poids visé","kg")}${champP("voulu","En combien de temps","sem.")}`}
+  <h2 style="margin-top:24px">Mon activité</h2>${champP("pas","Pas par jour","pas")}${champP("sem","Séances par semaine","")}
+  <button class="bouton fort" style="margin-top:24px" data-a="prog-ok">Calculer mon programme</button>
+  <p class="petit doux" style="margin-top:14px">Le calcul est une estimation, pour un adulte en bonne santé. Grossesse, maladie, traitement ou trouble de l'alimentation : demande d'abord à ton médecin.</p>`}
+function validerProg(){
+  const x={};for(const [k,n,a,b,vide] of [["age","ton âge",10,100],["taille","ta taille en centimètres",120,230],["kg","ton poids actuel",35,300],["gras","ton taux de gras",4,60,1],...(bp.but==="maintien"?[]:[["cible","ton poids visé",35,300],["voulu","le nombre de semaines",2,104]]),["pas","tes pas par jour",0,40000],["sem","tes séances par semaine",0,14]]){
+    if(vide&&!bp[k].trim())continue;x[k]=lire(bp[k].replace(/\s/g,""));if(x[k]==null||x[k]<a||x[k]>b){$("#p-"+k)?.focus();return toast(`Vérifie ${n} (entre ${nb(a)} et ${nb(b)})`)}}
+  if(!bp.sexe)return toast("Choisis homme ou femme, pour le calcul");
+  if(x.age<18)return menu("Pas avant 18 ans","Ces calculs sont faits pour les adultes. Avant 18 ans, le corps grandit encore : vois ça avec un médecin.",[]);
+  const perte=bp.but==="perte",mini=Math.ceil(18.5*(x.taille/100)**2);
+  if(perte&&x.cible>=x.kg)return toast("Le poids visé doit être plus bas que ton poids actuel");
+  if(bp.but==="prise"&&x.cible<=x.kg)return toast("Le poids visé doit être plus haut que ton poids actuel");
+  if(perte&&x.cible<mini)return menu("Ce poids est trop bas",`À ta taille, descendre sous ${mini} kg n'est pas bon pour la santé. Choisis un poids visé plus haut.`,[]);
+  const p={but:bp.but,sexe:bp.sexe,age:x.age,taille:x.taille,...(x.gras?{gras:x.gras}:{}),sem:x.sem,t0:Date.now(),kg0:x.kg,cible:bp.but==="maintien"?x.kg:x.cible,voulu:bp.but==="maintien"?12:Math.round(x.voulu)},c=calculer(p,x.pas);
+  p.semaines=c.semaines;p.etapes=[{t:p.t0,kcal:c.kcal,pas:x.pas,kg:x.kg}];
+  const go=()=>{const a=db.poids;bp=null;db.poids=[{t:midi(Date.now()),kg:x.kg},...a.filter(q=>!memeJour(q.t,Date.now()))].sort((q,r)=>r.t-q.t);
+    essayer(()=>{finirEcart();db.programme=p;db.reglages.but=butsProg(p,c.kcal)},"Programme prêt. Tes objectifs dans Fuel sont à jour")};
+  db.programme?menu("Remplacer ton programme ?","Le nouveau programme repart d'aujourd'hui. Tes poids, tes repas et tes séances ne changent pas.",[["Remplacer",go,"fort"]]):go()}
+PAGES.programme=()=>{if(bp||!db.programme){bp||remplirProg();return pageFormulaire()}
+  const p=db.programme,e=p.etapes.at(-1),B=buts(),b=bilan(),sem=Math.floor(joursAvant(p.t0)/7)+1,F=finPrevue(p),n=F||Math.max(12,sem+4),prevu=prevoir(p,Math.max(n,sem)),attendu=p.etapes.length>1&&joursAvant(e.t)<7?e.kg:prevu[sem-1].v;bilanBoutons=b.boutons.map(x=>x[1]);
+  const vrais=[...db.poids].filter(x=>midi(x.t)>midi(p.t0)).reverse().map(x=>({t:midi(x.t),v:x.kg})),fin=grasA(p,p.cible),vu=p.sexe==="h"?[10,14]:[16,22],L=journee(B);
+  const tot=i=>L.reduce((t,x)=>t+(x.a.v[i]||0)*x.g/100,0),lent=p.but!=="maintien"&&(!p.semaines||p.semaines>p.voulu);
+  return `<div class="barre">${rond("retour","prog-retour","Retour")}<span class="pousse" style="text-align:center">Mon programme</span>${rond("reglage","prog-modifier","Modifier mon programme")}</div>
+  <h1>${p.but==="maintien"?`Rester à ${kg1(p.cible)}`:`De ${kg1(p.kg0)} à ${kg1(p.cible)}`}</h1><p class="doux" style="margin-top:4px">${p.but==="maintien"?"Depuis le "+dateCourte(p.t0):F?`En ${pl(F,"semaine")}, vers le ${dateCourte(p.t0+F*SEM)}`:"La durée se précisera au prochain bilan"}</p>
+  ${lent?`<p class="carte" style="margin-top:14px">${p.semaines?`En ${pl(p.voulu,"semaine")}, ce serait trop rapide : tu perdrais ${p.but==="perte"?"aussi du muscle":"en qualité, avec trop de gras"}. À un rythme sûr, compte plutôt ${pl(p.semaines,"semaine")}.`:"Avec ces calories, le poids visé est très loin. Essaie d'ajouter des pas, ou choisis un poids visé plus proche."}</p>`:""}
+  <div class="carte" style="margin-top:14px"><h3>${b.titre}</h3><p class="doux" style="margin-top:6px">${b.texte}</p>${b.boutons.length?`<div class="pile" style="margin-top:14px">${b.boutons.map((x,i)=>`<button class="bouton ${x[2]||""}" data-a="bilan" data-v="${i}">${x[0]}</button>`).join("")}</div>`:""}</div>
+  ${conseils()}
+  <div class="section"><h2>Chaque jour</h2><button class="lien" data-a="buts">Changer</button></div>
+  <div class="carte"><b class="num" style="font-size:30px">${nk(B.kcal)}</b> <span class="doux">kcal</span><span class="macros">${MACROS.map(([m,,c])=>`<span><span class="doux petit">${m}</span><br><b class="num">${B[c]} g</b></span>`).join("")}<span><span class="doux petit">Pas</span><br><b class="num">${nk(e.pas)}</b></span><span><span class="doux petit">Séances</span><br><b class="num">${nb(p.sem)} par semaine</b></span></span><p class="petit doux" style="margin-top:14px">${finEcart()||"Fuel utilise les mêmes chiffres."}</p></div>
+  <div class="section"><h2>Mon poids</h2><button class="lien" data-a="poids-noter">Noter</button></div>
+  ${graphe("prog",[{t:midi(p.t0),v:p.kg0},...vrais],{titre:"Mon poids et le poids attendu",unite:"kg",per:"tout",P:{tout:["",0]},prevu})}<p class="petit doux" style="margin-top:8px">En pointillé : le poids attendu.${p.but==="maintien"?"":` Cette semaine : ${kg1(attendu)}.`}</p>
+  ${p.gras&&p.but==="perte"?`<p class="petit doux" style="margin-top:8px">À ${kg1(p.cible)}, tu serais vers ${Math.max(3,Math.round(fin))} % de gras. Les abdos se voient souvent entre ${vu[0]} et ${vu[1]} %${fin>vu[1]+.5?`, donc plutôt vers ${kg1(p.kg0-p.kg0*(p.gras-vu[1])/(80-vu[1]))} pour toi`:""}. C'est une estimation.</p>`:""}
+  ${p.but==="maintien"?"":`<div class="section"><h2>Les étapes</h2></div><div class="carte liste">${etapesProg(p,n).map(([a,z,t,x])=>`<div class="record" style="align-items:flex-start;padding:12px 0"><span class="pousse"><b class="${sem>=a&&sem<=z?"bleu":""}">${t}</b>${sem>=a&&sem<=z?' <span class="petit bleu">· en ce moment</span>':""}<br><span class="petit doux">${a===z?"Semaine "+a:`Semaines ${a} à ${z}`}, du ${dateCourte(p.t0+(a-1)*SEM)} au ${dateCourte(p.t0+z*SEM-864e5)}</span><br><span class="doux">${x}</span></span></div>`).join("")}</div>`}
+  ${p.coach?.repas.length?`<div class="section"><h2>La journée de mon coach</h2></div><div class="carte liste">${p.coach.repas.map(x=>`<div class="record"><span class="pousse"><b>${esc(x.moment)}</b><br><span class="doux">${esc(x.quoi)}</span></span></div>`).join("")}</div>${p.coach.kcal&&Math.abs(p.coach.kcal-B.kcal)>50?`<p class="petit doux" style="margin-top:8px">Cette journée était prévue pour ${nk(p.coach.kcal)} kcal. Ton objectif est maintenant de ${nk(B.kcal)} : demande une nouvelle journée à ton coach.</p>`:""}`:""}
+  <div class="section"><h2>Une journée d'exemple</h2></div><div class="puces" style="margin-top:0">${Object.entries(JOURNEES).map(([k,v])=>`<button class="puce" data-a="prog-genre" data-v="${k}" aria-pressed="${genre===k}">${v[0]}</button>`).join("")}</div>
+  <div class="carte liste">${Object.keys(JOURNEES[genre][1]).map(m=>{const l=L.filter(x=>x.m===m);return `<div class="record"><span class="pousse"><b>${REPAS[m][0]}</b><br><span class="doux">${l.map(x=>`${x.g} g ${esc(x.a.n[0].toLowerCase()+x.a.n.slice(1))}`).join(", ")}</span></span><span class="num doux">${nk(l.reduce((t,x)=>t+(x.a.v[0]||0)*x.g/100,0))} kcal</span></div>`}).join("")}</div>
+  <p class="petit doux" style="margin-top:8px">En tout : ${nk(tot(0))} kcal et ${nk(tot(1))} g de protéines. Tu peux tout remplacer : ce sont les totaux qui comptent.</p>
+  <div class="section"><h2>À savoir</h2></div>
+  <details><summary>Ce qui marche</summary><ul class="astuces"><li>Des protéines à chaque repas : elles calment la faim et protègent le muscle.</li><li>Des légumes au déjeuner et au dîner : ils remplissent l'assiette avec peu de calories.</li><li>Des charges lourdes, même en perte de poids. C'est ce qui dit au corps de garder le muscle.</li><li>7 à 9 heures de sommeil. Quand on dort mal, on a plus faim.</li></ul></details>
+  <details><summary>Ce qu'il vaut mieux éviter</summary><ul class="astuces"><li>Sauter des repas pour rattraper un écart. Reprends simplement ton plan au repas suivant.</li><li>Faire des abdos pour perdre du ventre : ça muscle, mais ça ne choisit pas où le gras part.</li><li>Changer de plan toutes les semaines. Il faut 3 semaines pour savoir s'il marche.</li><li>Boire ses calories : jus, sodas, alcool, cafés sucrés.</li></ul></details>
+  <details><summary>Pourquoi mon poids monte et descend</summary><ul class="astuces"><li>Le sel, les féculents, une grosse séance ou le cycle font bouger l'eau du corps, parfois de 1 à 2 kg en un jour.</li><li>Il faut environ 7 700 kcal en trop pour prendre 1 kg de gras. Un seul repas ne peut pas faire ça.</li><li>Pèse-toi le matin, à jeun, après les toilettes, et regarde la moyenne de la semaine.</li></ul></details>
+  <details><summary>Si mon poids ne bouge plus</summary><ul class="astuces"><li>Attends 3 semaines : souvent, c'est juste de l'eau qui cache la perte.</li><li>Vérifie que tout est noté : huile, sauces, boissons, grignotage.</li><li>Ensuite, change une seule chose : un peu moins de calories, ou plus de pas. The Rise te propose les chiffres.</li><li>À la salle, garde ta routine et ne change qu'un ou deux exercices qui n'avancent plus.</li></ul></details>
+  <div class="pile" style="margin-top:20px"><button class="bouton fort" data-a="coach">Parler à mon coach</button><button class="bouton danger" data-a="prog-arreter">Arrêter ce programme</button></div>
+  <p class="petit doux" style="margin-top:14px">Ces chiffres sont des estimations pour un adulte en bonne santé, pas un avis médical.</p>`};
+let bilanBoutons=[];
+const carteProg=()=>{const p=db.programme;return p?`<button class="carte" style="width:100%" data-a="programme"><span class="ligne"><span class="pousse"><span class="petit doux">Mon programme · ${p.but==="maintien"?"rester à "+kg1(p.cible):kg1(p.kg0)+" → "+kg1(p.cible)}</span><br><b style="font-size:18px">${bilan().titre}</b></span><span class="doux">${ico("droite")}</span></span></button>${conseils()}<button class="bouton fort" style="margin-top:12px" data-a="coach">Parler à mon coach</button>`
+  :`<div class="carte pile" style="margin-top:16px"><h3>Mon programme</h3><p class="doux">Ton coach te pose quelques questions, puis crée un programme fait pour toi. The Rise vérifie ses chiffres.</p><button class="bouton fort" data-a="coach-creer">Créer avec mon coach</button><button class="bouton" data-a="programme">Faire un calcul simple</button></div>`};
+
+/* --- mes pas : notés à la main pour l'instant --- */
+const butPas=()=>db.programme?.etapes.at(-1).pas||8000;
+const pasDu=j=>db.pas.find(x=>x.j===j)?.n;
+const pasMoyens=n=>moyenne(db.pas.filter(x=>{const k=joursAvant(new Date(x.j+"T12:00").getTime());return k>=1&&k<=n}).map(x=>x.n));
+const marche=n=>{const m=Math.max(5,Math.round(n/500)*5);return m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+String(m%60).padStart(2,"0"):"")}; // environ 100 pas par minute
+function cartePas(){const n=pasDu(auj()),but=butPas(),reste=but-(n||0),m=pasMoyens(7);
+  return `<div class="section"><h2>Mes pas</h2><button class="lien" data-a="pas-noter">Noter</button></div><button class="carte" style="width:100%" data-a="pas-noter"><b class="num" style="font-size:26px">${n==null?"–":nk(n)}</b> <span class="doux num">/ ${nk(but)} aujourd'hui</span><span class="jaugette"><i style="width:${Math.min(100,(n||0)/but*100)}%"></i></span>
+  <span class="doux" style="display:block;margin-top:10px">${n==null?"Regarde tes pas dans l'app Santé, puis note-les ici.":reste>0?`Il te reste ${nk(reste)} pas, environ ${marche(reste)} de marche.`:"Objectif atteint, bravo !"}${m==null?"":` Moyenne des 7 derniers jours : ${nk(m)}.`}</span></button>`}
+function noterPas(){
+  suite=[()=>{const n=lire($("#nbPas").value.replace(/\s/g,"")),j=$("#jourPas").value;if(n==null||n>100000)return toast("Entre un nombre de pas, 100 000 au plus");
+    if(!j||j>auj())return toast("Choisis une date, au plus tard aujourd'hui");
+    const a=db.pas;db.pas=[...a.filter(x=>x.j!==j),{j,n:Math.round(n)}].sort((x,y)=>x.j<y.j?1:-1);if(!sauver()){db.pas=a;return}fermer();dessiner();toast("Pas enregistrés")}];
+  feuille(`<h2>Noter mes pas</h2><label class="champnom" style="margin-top:16px" for="nbPas">Nombre de pas</label><input class="champ" id="nbPas" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="${nk(butPas())}" value="${pasDu(auj())??""}">
+   <label class="champnom" style="margin-top:14px" for="jourPas">Jour</label><input class="champ" id="jourPas" type="date" max="${auj()}" value="${auj()}">
+   <div class="pile" style="margin-top:20px"><button class="bouton fort" data-a="suite" data-v="0">Enregistrer</button><button class="bouton" data-a="fermer">Annuler</button></div>`);$("#nbPas").focus()}
+
+/* --- le coach ---
+   Deux façons de lui parler, avec les mêmes règles (coach.js) :
+   1. dans le lien Claude, il répond ici, dans l'appli ;
+   2. dans l'appli installée, The Rise copie la question et les chiffres, et on colle dans mon bot. */
+const QUESTIONS=["Fais mon bilan de la semaine","Crée mon programme","Mon poids monte, que faire ?","J'ai trop mangé, que faire ?","Que manger ce soir ?"];
+const CREER="Crée mon programme. Pose-moi d'abord tes questions.";
+const CLE_C="fonte.coach";
+let question="",chat=[],attente=null,parlerIA=null; // attente : la réponse en train d'arriver
+try{chat=(JSON.parse(localStorage.getItem(CLE_C))||[]).filter(x=>x&&typeof x.t==="string")}catch{}
+window.claude?.use?.("sample").then(x=>{parlerIA=x;if(ecran==="coach"&&!attente)dessiner()}).catch(()=>{});
+const garderChat=()=>{chat=chat.slice(-30);try{localStorage.setItem(CLE_C,JSON.stringify(chat))}catch{}};
+const adresseBot=()=>db.reglages.bot||"https://claude.ai/new";
+
+function mesChiffres(){
+  const L=[],p=db.programme,B=buts(),m=mange(14),d=x=>new Date(x).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"}),jc=x=>new Date(x).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
+  L.push(`Nous sommes le ${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}, il est ${new Date().getHours()} h.`,"");
+  if(db.reglages.moi)L.push("CE QU'IL FAUT SAVOIR SUR MOI",db.reglages.moi,"");
+  if(p){const e=p.etapes.at(-1),b=bilan();L.push("PROGRAMME",`But : ${BUTS[p.but].toLowerCase()}. ${p.sexe==="h"?"Homme":"Femme"}, ${p.age} ans, ${p.taille} cm${p.gras?`, ${nb(p.gras)} % de gras au départ`:""}.`,`Départ : ${kg1(p.kg0)} le ${d(p.t0)}.${p.but==="maintien"?"":` Poids visé : ${kg1(p.cible)}${finPrevue(p)?` en ${finPrevue(p)} semaines`:""}.`}`,`Séances prévues : ${nb(p.sem)} par semaine.`);
+    if(p.etapes.length>1)L.push("Changements : "+p.etapes.map(x=>`${d(x.t)} : ${nk(x.kcal)} kcal, ${nk(x.pas)} pas, ${kg1(x.kg)}`).join(" ; "));L.push(`Bilan de l'appli : ${b.titre}. ${b.texte}`);
+    if(p.coach?.semaine.length)L.push(`Tes derniers conseils (${d(p.coach.t)}) : ${p.coach.semaine.join(" ; ")}`)}
+  else L.push("PROGRAMME","Aucun programme pour l'instant.");
+  if(db.poids.length){const S=new Map();for(const x of db.poids){const k=lundi(x.t).getTime();S.has(k)||S.set(k,[]);S.get(k).push(x.kg)}L.push("","POIDS (moyenne par semaine)",[...S].slice(0,8).reverse().map(([t,l])=>`semaine du ${d(t)} : ${kg1(moyenne(l))} (${pl(l.length,"pesée")})`).join("\n"));
+    const v=poidsDepuis(0,10);if(v.length)L.push("Pesées des 10 derniers jours : "+[...v].reverse().map(x=>`${jc(x.t)} ${kg1(x.kg)}`).join(", "));const r=depenseReelle();if(r)L.push(`Dépense estimée avec mes vrais chiffres : ${nk(a50(r))} kcal par jour.`)}
+  L.push("",`PAS (objectif : ${nk(butPas())} par jour)`);
+  if(db.pas.length){L.push(db.pas.filter(x=>joursAvant(new Date(x.j+"T12:00").getTime())<8).reverse().map(x=>`${x.j===auj()?"aujourd'hui, jusqu'ici":jc(x.j+"T12:00")} : ${nk(x.n)}`).join("\n")||"Rien de noté ces 8 derniers jours.");const q=pasMoyens(28);if(q)L.push(`Moyenne sur 4 semaines : ${nk(q)}.`)}else L.push("Pas encore notés.");
+  L.push("","NUTRITION",`Objectif par jour : ${nk(B.kcal)} kcal, protéines ${B.p} g, lipides ${B.l} g, glucides ${B.g} g.${ecartDu()?` C'est un objectif spécial, jusqu'au ${jourLong(ecartDu().au)}. Objectif normal : ${nk(butsFixes().kcal)} kcal, protéines ${butsFixes().p} g.`:""}`);
+  for(let k=7;k>=1;k--){const j=dateISO(Date.now()-k*864e5),l=duJour(j);L.push(`${jc(j+"T12:00")} : ${l.length?`${nk(total(l,0))} kcal, protéines ${nk(total(l,1))} g`:"rien de noté"}`)}
+  if(m.jours){const l=db.repas.filter(r=>{const j=joursAvant(new Date(r.j+"T12:00").getTime());return j>=1&&j<=14}),T=new Map();for(const r of l)T.set(r.a,(T.get(r.a)||0)+apport(r,0));
+    L.push(`Sur 14 jours : ${pl(m.jours,"jour")} bien ${m.jours>1?"notés":"noté"}, ${nk(m.moy)} kcal en moyenne.`,"Ce qui apporte le plus de calories : "+[...T].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([a])=>aliment(a).n).join(", ")+".")}
+  const a=duJour(auj());L.push(a.length?`Aujourd'hui, jusqu'ici : ${nk(total(a,0))} kcal, protéines ${nk(total(a,1))} g. ${a.map(r=>`${aliment(r.a).n} (${n1(r.g)} g)`).join(", ")}.`:"Aujourd'hui : rien de noté pour l'instant.");
+  if(db.splits.length)L.push("","MES SPLITS",...db.splits.map(s=>`${s.nom} : ${s.exos.map(x=>`${exo(x.e).nom} (${pl(x.n,"série")}${x.d?" + "+pl(x.d,"dropset"):""})`).join(", ")}`));
+  const r=db.seances.filter(s=>joursAvant(s.debut)<28);
+  if(db.seances.length)L.push("",`SÉANCES (${r.length} sur les 4 dernières semaines)`,...db.seances.slice(0,6).map(s=>`${d(s.debut)}, ${s.nom}, ${duree(s.fin-s.debut)} : ${s.exos.map(x=>{const v=vraies(x.series),k=v.reduce((q,y)=>!q||(y.kg||0)>(q.kg||0)?y:q,null),e=exo(x.e);return e.nom+(k?e.duree?` ${mmss(k.sec||0)}`:` ${pl(v.length,"série")}, au mieux ${k.kg?nb(k.kg)+" kg × ":""}${k.reps}`:"")}).join(" ; ")}`));
+  return L.join("\n").trim()}
+const laQuestion=()=>question.trim()||QUESTIONS[0]+" et dis-moi quoi faire cette semaine.";
+// mon bot connaît déjà ses règles ; un Claude normal, non
+const texteCoach=()=>`${db.reglages.bot?"":COACH_REGLES+"\n\n----------\n\n"}MA QUESTION : ${laQuestion()}\n\nMES CHIFFRES (appli The Rise)\n\n${mesChiffres()}`;
+
+/* la fiche : le bloc que le coach met à la fin de sa réponse, et que l'appli sait lire */
+function finBloc(t,i){let n=0,s=false;for(let k=i;k<t.length;k++){const c=t[k];if(s){if(c==="\\")k++;else if(c==='"')s=false}else if(c==='"')s=true;else if(c==="{")n++;else if(c==="}"&&!--n)return k+1}return -1}
+const DEBUT=/(?:```[\w-]*\s*)?\{\s*["“](?:rise|fonte)["”]/;
+function lireFiche(t){t=String(t||"").slice(0,60000);let bon=null;
+  for(const u of[t,t.replace(/[“”]/g,'"')]){for(const m of u.matchAll(/\{\s*"(?:rise|fonte)"/g)){const f=finBloc(u,m.index);if(f>0)try{const x=JSON.parse(u.slice(m.index,f));if(x&&(x.rise||x.fonte))bon=x}catch{}}if(bon)return bon}
+  return null}
+function sansFiche(t){const m=t.match(DEBUT);if(!m)return t.trim();const i=t.indexOf("{",m.index),f=finBloc(t,i);return(t.slice(0,m.index)+(f>0?t.slice(f).replace(/^\s*```/,""):"")).trim()}
+const enTexte=(l,n,long)=>(Array.isArray(l)?l:[]).filter(x=>typeof x==="string"&&x.trim()).slice(0,n).map(x=>x.replace(/\*\*/g,"").trim().slice(0,long));
+
+// L'IA propose, The Rise vérifie : les chiffres hors limites sont corrigés ou refusés.
+function verifierFiche(x){
+  const cur=db.programme,corr=[],N=k=>{const n=typeof x[k]==="number"?x[k]:parseFloat(String(x[k]??"").replace(/\s/g,"").replace(",","."));return Number.isFinite(n)&&Math.abs(n)<1e6?n:null};
+  const suivi=!!cur&&(!x.but||x.but===cur.but&&(cur.but==="maintien"||N("cible")==null||Math.abs(N("cible")-cur.cible)<.5));let p,kg;
+  if(suivi){p=cur;kg=poidsActuel()}
+  else{const manque=[],sexe=["h","f"].includes(x.sexe)?x.sexe:cur?.sexe,age=N("age")??cur?.age,taille=N("taille")??cur?.taille,cible=N("cible");kg=db.poids[0]&&joursAvant(db.poids[0].t)<15?poidsActuel0():N("poids");
+    if(!BUTS[x.but])manque.push("ton but");if(!sexe)manque.push("homme ou femme");if(age==null)manque.push("ton âge");if(taille==null)manque.push("ta taille");if(kg==null)manque.push("ton poids");if(cible==null&&x.but!=="maintien")manque.push("ton poids visé");
+    if(manque.length)return{erreur:`Il manque : ${manque.join(", ")}. Donne-le au coach et demande-lui de refaire la fiche.`};
+    if(age<18)return{erreur:"Avant 18 ans, le corps grandit encore : un programme de calories se voit avec un médecin."};
+    if(age>100||taille<120||taille>230||kg<35||kg>300)return{erreur:"L'âge, la taille ou le poids de la fiche n'est pas possible. Demande au coach de vérifier."};
+    const mini=Math.ceil(18.5*(taille/100)**2);
+    if(x.but==="perte"&&cible>=kg)return{erreur:`Pour perdre du gras, le poids visé doit être plus bas que ${kg1(kg)}.`};
+    if(x.but==="prise"&&(cible<=kg||cible>300))return{erreur:`Pour prendre du muscle, le poids visé doit être plus haut que ${kg1(kg)}.`};
+    if(x.but==="perte"&&cible<mini)return{erreur:`Le poids visé est trop bas : à ta taille, descendre sous ${mini} kg n'est pas bon pour la santé.`};
+    const gras=N("gras"),s=N("seances")??cur?.sem??3;p={but:x.but,sexe,age,taille,...(gras>=4&&gras<=60?{gras}:{}),sem:Math.min(7,Math.max(0,s)),t0:Date.now(),kg0:kg,cible:x.but==="maintien"?kg:cible,voulu:x.but==="maintien"?12:Math.min(104,Math.max(2,Math.round(N("semaines")||12)))}}
+  const e=suivi?cur.etapes.at(-1):null,pas0=N("pas"),pas=pas0==null?e?.pas??Math.round((pasMoyens(14)??7000)/500)*500:Math.round(Math.min(15000,Math.max(0,pas0)));if(pas0!=null&&Math.abs(pas-pas0)>1)corr.push(`Pas : ${nk(pas)} au lieu de ${nk(pas0)}.`);
+  // les limites : la dépense du corps, estimée par le calcul et corrigée par les vrais chiffres quand il y en a
+  const Q={...p,kg0:kg,...(p.gras&&suivi?{gras:Math.max(3,grasA(p,kg))}:{})},th=depense(Q,kg,pas),re=depenseReelle(),T=re?Math.min(th*1.15,Math.max(th*.85,re)):th,bas=PLANCHER[p.sexe];
+  const [a,b]=p.but==="perte"?[Math.max(bas,T*.7,T-1000),Math.max(bas,T*.95)]:p.but==="prise"?[Math.max(bas,T*.95),T*1.2]:[Math.max(bas,T*.9),T*1.1];
+  const k0=N("kcal"),voulu=k0??e?.kcal??calculer({...p,etapes:[]},pas).kcal,kcal=k0==null&&e?e.kcal:Math.min(Math.floor(b/50)*50,Math.max(Math.ceil(a/50)*50,a50(voulu)));
+  if(k0!=null&&Math.abs(kcal-k0)>30)corr.push(`Calories : ${nk(kcal)} au lieu de ${nk(k0)}, ${kcal>k0?"pour ne pas manger trop peu":"pour rester dans ton but"}.`);
+  const ref=p.but==="perte"?p.cible:kg,base=suivi?butsA(kcal):butsProg({...p,kg0:kg},kcal),pr0=N("proteines"),li0=N("lipides");let B;
+  if(suivi&&k0==null&&pr0==null&&li0==null)B=butsFixes();
+  else{const pr=pr0==null?base.p:Math.round(Math.min(2.4*ref,230,kcal*.4/4,Math.max(1.2*ref,pr0))),l=li0==null?base.l:Math.round(Math.min(kcal*.4/9,Math.max(.6*ref,li0)));
+    if(pr0!=null&&Math.abs(pr-pr0)>2)corr.push(`Protéines : ${pr} g au lieu de ${nk(pr0)} g.`);if(li0!=null&&Math.abs(l-li0)>2)corr.push(`Lipides : ${l} g au lieu de ${nk(li0)} g.`);
+    B={kcal,p:pr,l,g:Math.max(0,Math.round((kcal-4*pr-9*l)/4)),f:30}}
+  // « cette semaine, je mange 2 000 kcal » : un objectif pour 7 jours, dans des limites plus larges mais toujours sûres
+  const s0=N("kcal_semaine"),ks=s0==null?null:Math.min(Math.floor(T*1.2/50)*50,Math.max(Math.ceil(Math.max(bas,T*.7,T-1000)/50)*50,a50(s0)));
+  if(ks!=null&&Math.abs(ks-s0)>30)corr.push(`Cette semaine : ${nk(ks)} kcal au lieu de ${nk(s0)}, ${ks>s0?"pour ne pas manger trop peu":"pour ne pas manger beaucoup trop"}.`);
+  const P=suivi?cur:{...p,etapes:[{t:p.t0,kcal,pas,kg}]};
+  if(!suivi){const q=prevoir(P,104).findIndex(y=>p.but==="perte"?y.v<=p.cible+.1:y.v>=p.cible-.1);P.semaines=p.but==="maintien"?12:q<1?null:q}
+  const repas=(Array.isArray(x.repas)?x.repas:[]).filter(r=>r&&typeof r.quoi==="string"&&r.quoi.trim()).slice(0,8).map(r=>({moment:String(r.moment||"Repas").slice(0,40),quoi:r.quoi.trim().slice(0,300)}));
+  return{suivi,P,kcal,pas,B,corr,part:ks==null?null:butsA(ks,B,p),fixe:!suivi||k0!=null||pr0!=null||li0!=null,change:!e||e.kcal!==kcal||e.pas!==pas,semaine:enTexte(x.semaine,5,220),repas,moi:enTexte(x.moi,20,160)}}
+const poidsActuel0=()=>moyenne(poidsDepuis(0,7).map(x=>x.kg))??db.poids[0].kg;
+function montrerFiche(x){const v=verifierFiche(x);
+  if(v.erreur)return menu("Fiche refusée",v.erreur,[]);
+  const p=v.P,e=db.programme?.etapes.at(-1),neuf=!v.suivi;
+  suite=[()=>{essayer(()=>{if(neuf)db.programme=p;else if(v.change)changerEtape(v.kcal,v.pas);if(v.fixe)finirEcart();db.reglages.but=v.B;if(v.part)poserEcart(v.part);
+    const c=db.programme.coach;db.programme.coach={t:Date.now(),semaine:v.semaine.length?v.semaine:c?.semaine||[],repas:v.repas.length?v.repas:c?.repas||[],kcal:v.repas.length?(v.part||v.B).kcal:c?.kcal};if(v.moi.length)db.reglages.moi=v.moi.join("\n")},neuf?"Programme enregistré. Fuel est à jour":"C'est noté. Fuel est à jour");
+    if(db.programme?.coach){chemin=[];onglet="progres";ecran=null;ouvrir("programme")}}];
+  feuille(`<h2>${neuf?p.but==="maintien"?`Rester à ${kg1(p.cible)}`:`De ${kg1(p.kg0)} à ${kg1(p.cible)}`:"Mise à jour de ton programme"}</h2>${neuf&&p.but!=="maintien"?`<p class="doux" style="margin-top:4px">${p.semaines?`En ${pl(p.semaines,"semaine")} environ, d'après le calcul de The Rise`:"Avec ces calories, la durée est très longue"}</p>`:""}
+  <div class="macros" style="margin:16px 0">${[["Calories",nk(v.kcal)+" kcal",e&&!neuf&&e.kcal!==v.kcal?nk(e.kcal):""],["Pas par jour",nk(v.pas),e&&!neuf&&e.pas!==v.pas?nk(e.pas):""],["Protéines",v.B.p+" g",""],["Glucides",v.B.g+" g",""],["Lipides",v.B.l+" g",""],["Séances",nb(p.sem)+" par semaine",""]].map(([n,t,o])=>`<span><span class="doux petit">${n}</span><br><b class="num">${t}</b>${o?`<br><span class="petit doux">avant : ${o}</span>`:""}</span>`).join("")}</div>
+  ${v.part?`<div class="carte" style="background:var(--creux);margin-bottom:12px"><b>Cette semaine : ${nk(v.part.kcal)} kcal par jour</b><p class="doux" style="margin-top:6px">Protéines ${v.part.p} g, glucides ${v.part.g} g, lipides ${v.part.l} g, jusqu'au ${jourLong(decale(auj(),6))}. Ensuite, tu reviens à ${nk(v.B.kcal)} kcal.</p></div>`:""}
+  ${v.corr.length?`<div class="carte" style="background:var(--creux)"><b>Corrigé par The Rise</b><ul class="astuces" style="margin:8px 0 0">${v.corr.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>`:""}
+  ${v.semaine.length?`<h3 style="margin-top:18px">Cette semaine</h3><ul class="astuces" style="margin-top:8px">${v.semaine.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:""}
+  ${neuf&&db.programme?'<p class="doux petit" style="margin-top:12px">Il remplacera ton programme actuel. Tes poids, tes repas et tes séances ne changent pas.</p>':""}
+  <p class="doux petit" style="margin-top:12px">Ces chiffres iront aussi dans Fuel.</p>
+  <div class="pile" style="margin-top:16px"><button class="bouton fort" data-a="suite" data-v="0">${neuf?"Utiliser ce programme":"Enregistrer"}</button><button class="bouton" data-a="fermer">Annuler</button></div>`)}
+
+/* la page du coach */
+function riche(t){ // un peu de mise en forme, sans jamais laisser passer de code
+  let h="",l="";const f=()=>{if(l){h+=`<${l==="u"?"ul":"ol"} class="astuces">${li}</${l==="u"?"ul":"ol"}>`;l="";li=""}};let li="";
+  for(const x of esc(t).split("\n")){const s=x.trim().replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|\s)\*([^*\s][^*]*)\*(?=\s|[.,;:!?]|$)/g,"$1$2"),u=s.match(/^[-•*]\s+(.*)/),o=s.match(/^\d+[.)]\s+(.*)/);
+    if(u||o){const k=u?"u":"o";if(l!==k)f();l=k;li+=`<li>${(u||o)[1]}</li>`}else{f();if(s&&!/^(-{3,}|```.*)$/.test(s))h+=/^#+\s/.test(s)?`<p><b>${s.replace(/^#+\s*/,"")}</b></p>`:`<p>${s}</p>`}}
+  f();return h}
+const bulle=(m,i)=>m.r==="moi"?`<div class="bulle moi">${esc(m.t)}</div>`:`<div class="bulle">${riche(sansFiche(m.t))||"<p>Voici ta fiche.</p>"}${lireFiche(m.t)?`<button class="bouton fort" style="margin-top:12px" data-a="coach-fiche" data-v="${i}">Voir la fiche</button>`:""}</div>`;
+PAGES.coach=()=>{const direct=!!parlerIA;return `<div class="barre">${rond("retour","fermer-ecran","Retour")}<span class="pousse" style="text-align:center">Mon coach</span>${rond("reglage","coach-reglages","Réglages du coach")}</div>
+  ${chat.length||attente?"":`<h1>Mon coach</h1><p class="doux" style="margin:6px 0 16px">Il voit ton poids, tes pas, tes repas et tes séances, et te dit quoi faire. ${direct?"Il répond ici.":"The Rise copie ta question avec tes chiffres, et tu la colles dans Claude."}</p>`}
+  <div class="pile" id="chat" aria-live="polite">${direct?chat.map(bulle).join(""):""}${attente?`<div class="bulle" id="arrive">${attente.t?riche(sansFiche(attente.t)):'<p class="doux">Il regarde tes chiffres…</p>'}</div>`:""}</div>
+  ${attente?'<button class="bouton" style="margin-top:12px;position:sticky;bottom:calc(96px + var(--bas))" data-a="coach-stop">Arrêter</button>'
+  :`<label class="champnom" style="margin-top:16px" for="question">${direct&&chat.length?"Ma réponse ou ma question":"Ma question"}</label><textarea class="champ" id="question" data-i="question" rows="3" maxlength="2000" placeholder="Écris ici">${esc(question)}</textarea>
+  <div class="puces">${QUESTIONS.map((q,i)=>`<button class="puce" data-a="coach-idee" data-v="${i}">${q}</button>`).join("")}</div>
+  ${direct?'<button class="bouton fort" style="margin-top:8px" data-a="coach-envoyer">Envoyer</button>'
+   :`<div class="pile" style="margin-top:8px"><a class="bouton fort" href="${esc(adresseBot())}" target="_blank" rel="noopener" data-a="coach-ouvrir">Copier et ouvrir ${db.reglages.bot?"mon bot":"Claude"}</a><button class="bouton" data-a="coach-coller">Coller sa réponse</button></div>
+   <p class="doux petit" style="margin-top:14px">1. Dans Claude, appuie longtemps dans la zone de texte, puis « Coller ». 2. S'il te donne une fiche, copie sa réponse et reviens la coller ici.</p>
+   <details data-i="coach-voir"><summary>Voir ce qui est copié</summary><pre class="envoi" id="envoi">${esc(texteCoach())}</pre></details>`}`}
+  <p class="doux petit" style="margin-top:14px">Le coach est une IA : il peut se tromper, et il ne remplace pas un médecin.</p>`};
+async function envoyer(q){
+  if(attente||!parlerIA)return;q=(q||question).trim();if(!q){$("#question")?.focus();return toast("Écris d'abord ta question")}
+  question="";chat.push({r:"moi",t:q});garderChat();const c=attente={t:"",stop:new AbortController()};if(ecran==="coach"){dessiner();$("#arrive").scrollIntoView({block:"center"})}
+  let l=chat.slice(-12);while(l[0].r!=="moi")l=l.slice(1);
+  const debut=`${COACH_REGLES}\n\n----------\n\n${COACH_SAVOIR}\n\n----------\n\nMES CHIFFRES DU MOMENT (appli The Rise)\n\n${mesChiffres()}\n\n----------\n\nLa conversation commence ici.\n\n`;
+  const M=l.map((m,i)=>({role:m.r==="moi"?"user":"assistant",content:(i?"":debut)+m.t}));
+  let faute="";
+  try{const r=await parlerIA(M,{cache:false,signal:c.stop.signal,modelTier:"complex",onText:({text})=>{c.t=text;const b=$("#arrive");if(b)b.innerHTML=riche(sansFiche(text))||'<p class="doux">Il prépare ta fiche…</p>'}});c.t=r.text||c.t}
+  catch(e){if(!c.stop.signal.aborted){c.t="";faute={rate_limited:"Tu as beaucoup utilisé Claude. Réessaie un peu plus tard.",not_granted:"Claude n'a pas eu ton accord. Appuie encore sur « Envoyer » et accepte."}[e?.code]||"Le coach n'a pas répondu. Réessaie."}}
+  if(attente!==c)return;attente=null;
+  if(c.t.trim())chat.push({r:"coach",t:c.t});else{chat.pop();question=q}garderChat();
+  if(ecran==="coach"){dessiner();if(c.t.trim())[...document.querySelectorAll(".bulle.moi")].at(-1)?.scrollIntoView({block:"start"})}
+  if(faute)toast(faute)}
+function reglagesCoach(){
+  suite=[()=>{const a=JSON.stringify(db.reglages),u=$("#adresseBot").value.trim(),m=u.match(/^https:\/\/claude\.ai\/project\/[\w-]+/);if(u&&!m)return toast("L'adresse doit commencer par https://claude.ai/project/");
+      db.reglages.moi=$("#surMoi").value.trim();if(m)db.reglages.bot=m[0];else delete db.reglages.bot;if(!sauver()){db.reglages=JSON.parse(a);return}fermer();dessiner();toast("Enregistré")},
+    ()=>{chat=[];garderChat();fermer();dessiner(false)},()=>collerFiche()];
+  feuille(`<h2>Réglages du coach</h2><label class="champnom" style="margin-top:16px" for="surMoi">Ce que le coach doit savoir de moi</label><textarea class="champ" id="surMoi" rows="4" maxlength="2000" placeholder="Ex. : je déteste le poisson, je travaille le soir">${esc(db.reglages.moi||"")}</textarea>
+  <label class="champnom" style="margin-top:14px" for="adresseBot">Adresse de mon bot dans Claude</label><input class="champ" id="adresseBot" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://claude.ai/project/…" value="${esc(db.reglages.bot||"")}"><p class="petit doux" style="margin-top:8px">Laisse vide si tu n'as pas encore créé ton bot.</p>
+  <div class="pile" style="margin-top:16px"><button class="bouton fort" data-a="suite" data-v="0">Enregistrer</button>${parlerIA?'<button class="bouton" data-a="suite" data-v="2">Coller une fiche</button>':""}${chat.length?'<button class="bouton danger" data-a="suite" data-v="1">Effacer la conversation</button>':""}<button class="bouton" data-a="fermer">Annuler</button></div>`)}
+function collerFiche(){suite=[()=>{const x=lireFiche($("#reponse").value);x?montrerFiche(x):toast("Je ne trouve pas de fiche. Copie toute la réponse du coach")}];
+  feuille(`<h2>Coller sa réponse</h2><p class="doux" style="margin-top:8px">Colle ici la réponse qui contient la fiche. The Rise vérifie les chiffres avant de l'enregistrer.</p><textarea class="champ" id="reponse" rows="6" aria-label="Réponse du coach"></textarea><div class="pile" style="margin-top:16px"><button class="bouton fort" data-a="suite" data-v="0">Vérifier</button><button class="bouton" data-a="fermer">Annuler</button></div>`)}
+function copier(t){ // marche aussi quand le navigateur bloque la copie moderne
+  const x=document.createElement("textarea");x.value=t;x.readOnly=true;x.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.append(x);x.select();x.setSelectionRange(0,t.length);
+  let ok=false;try{ok=document.execCommand("copy")}catch{}x.remove();return ok}
+// les conseils de la semaine donnés par le coach
+const conseils=()=>{const c=db.programme?.coach;return c?.semaine.length?`<div class="carte" style="margin-top:12px"><h3>Cette semaine</h3><ul class="astuces" style="margin:10px 0 0">${c.semaine.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${joursAvant(c.t)>7?`<p class="petit doux">Ces conseils datent du ${dateCourte(c.t)}. Demande un nouveau bilan à ton coach.</p>`:""}</div>`:""};
+
+const ACT_PROG={
+  programme:()=>{bp=null;ouvrir("programme")},"prog-retour":()=>{const m=bp&&db.programme;bp=null;m?dessiner(false):retour()},"prog-modifier":()=>{remplirProg();dessiner(false)},
+  "prog-puce":d=>{bp[d.c]=d.v;dessiner()},"prog-ok":validerProg,"prog-genre":d=>{genre=d.v;dessiner()},bilan:d=>bilanBoutons[d.v](),
+  "prog-arreter":()=>menu("Arrêter ce programme ?","Tes poids, tes repas et tes objectifs de calories restent. Tu pourras en refaire un quand tu veux.",[["Arrêter",()=>{const a=db.programme;db.programme=null;if(!sauver()){db.programme=a;return}fermer();retour()},"danger"]]),
+  coach:()=>ouvrir("coach"),"coach-creer":()=>{question=CREER;ouvrir("coach")},"pas-noter":noterPas,
+  "coach-idee":d=>{question=QUESTIONS[d.v]===QUESTIONS[1]?CREER:QUESTIONS[d.v];$("#question").value=question;if($("#envoi"))$("#envoi").textContent=texteCoach()},
+  "coach-envoyer":()=>envoyer(),"coach-stop":()=>attente?.stop.abort(),"coach-reglages":reglagesCoach,"coach-coller":collerFiche,"coach-fiche":d=>{const x=lireFiche(chat[d.v]?.t);if(x)montrerFiche(x)},
+  "coach-ouvrir":(d,ev)=>{const t=texteCoach();if(copier(t))return toast("Copié. Colle-le dans Claude");
+    ev.preventDefault();const rate=()=>{$("#envoi").closest("details").open=true;toast("Copie bloquée ici : sélectionne le texte à la main")};navigator.clipboard?.writeText?navigator.clipboard.writeText(t).then(()=>{toast("Copié. Colle-le dans Claude");open(adresseBot(),"_blank","noopener")},rate):rate()}
+};
+
+/* ===== 6. LES FENÊTRES QUI MONTENT DU BAS ===== */
+let choix=null,suite=null;
+function fermer(){arreterCamera();$("#fenetre").innerHTML="";choix=null;document.body.style.overflow=""}
+function feuille(html,haute){arreterCamera();$("#fenetre").innerHTML=`<div class="voile" data-a="voile"><div class="feuille ${haute?"haute":""}" role="dialog" aria-modal="true">${html}</div></div>`;document.body.style.overflow="hidden"}
+/* menu(titre, texte, [[libellé, action, style], …]) */
+function menu(titre,texte,boutons){
+  suite=boutons.map(b=>b[1]);
+  feuille(`<h2>${esc(titre)}</h2>${texte?`<p class="doux" style="margin-top:8px">${esc(texte)}</p>`:""}<div class="pile" style="margin-top:16px">${boutons.map((b,i)=>`<button class="bouton ${b[2]||""}" data-a="suite" data-v="${i}">${esc(b[0])}</button>`).join("")}<button class="bouton" data-a="fermer">Annuler</button></div>`);
+}
+/* --- choisir des exercices dans la liste --- */
+function ouvrirChoix(multi,fini){choix={multi,fini,q:"",m:"",pris:[]};
+  choix.usage=new Map();for(const s of db.seances)for(const x of s.exos)choix.usage.set(x.e,(choix.usage.get(x.e)||0)+1);
+  feuille(`<div class="ligne"><h2 class="pousse">${multi?"Ajouter des exercices":"Remplacer par"}</h2>${rond("fermer","fermer","Fermer")}</div>
+  <input class="champ" style="margin-top:8px;flex:none" data-i="recherche" type="search" placeholder="Chercher un exercice" aria-label="Chercher un exercice"><div class="puces" id="puces"></div><div class="defile" id="listeExos"></div><div class="pied" id="piedChoix"></div>`,true);
+  dessinerChoix()}
+function dessinerChoix(){
+  const mots=norme(choix.q).split(" ").filter(Boolean),x0=$("#puces").scrollLeft;
+  $("#puces").innerHTML=[["","Tous"],...Object.entries(MUSCLES).map(([k,v])=>[k,v])].map(([k,n])=>`<button class="puce" data-a="puce" data-v="${k}" aria-pressed="${choix.m===k}">${n}</button>`).join("");$("#puces").scrollLeft=x0;
+  const l=tousExos().filter(e=>(!choix.m||e.m===choix.m)&&mots.every(t=>norme(e.nom+" "+MUSCLES[e.m]).includes(t)));
+  const ligne=e=>{const u=choix.usage.get(e.id);return `<button class="exo" data-a="choisir" data-v="${e.id}" aria-pressed="${choix.pris.includes(e.id)}">${image(e)}<span class="pousse"><b>${esc(e.nom)}</b><br><span class="petit doux">${MUSCLES[e.m]}${u?" · fait "+u+" fois":""}</span></span>${choix.pris.includes(e.id)?ico("coche"):""}</button>`};
+  let h="";
+  if(!choix.m&&!mots.length){const top=l.filter(e=>choix.usage.get(e.id)).sort((a,b)=>choix.usage.get(b.id)-choix.usage.get(a.id)).slice(0,8);
+    if(top.length)h+=`<h3 style="margin-top:12px">Les plus faits</h3>`+top.map(ligne).join("")}
+  for(const m in MUSCLES){const g=l.filter(e=>e.m===m);if(g.length)h+=`<h3 style="margin-top:20px">${MUSCLES[m]}</h3>`+g.map(ligne).join("")}
+  $("#listeExos").innerHTML=(h||'<p class="doux" style="margin:20px 0">Aucun exercice trouvé.</p>')+`<button class="bouton" style="margin-top:16px" data-a="exo-neuf">${ico("plus")}Créer un exercice</button>`;
+  $("#piedChoix").innerHTML=choix.multi&&choix.pris.length?`<button class="bouton fort" data-a="choix-ok">Ajouter ${pl(choix.pris.length,"exercice")}</button>`:"";
+}
+function finChoix(ids){const f=choix.fini;fermer();f(ids)}
+
+/* ===== 7. LE CHRONO DE REPOS ===== */
+let repos=null,audio=null;
+function lancerRepos(d=db.reglages.repos){if(!d)return;repos={fin:Date.now()+d*1000,total:d};
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}}
+function bip(){try{[0,.25,.5].forEach(t=>{const o=audio.createOscillator(),g=audio.createGain(),d=audio.currentTime+t;o.frequency.value=880;g.gain.setValueAtTime(.25,d);g.gain.exponentialRampToValueAtTime(.001,d+.2);o.connect(g).connect(audio.destination);o.start(d);o.stop(d+.2)})}catch{}
+  navigator.vibrate?.([200,100,200])}
+function tic(){
+  if(cours)for(const c of document.querySelectorAll("[data-chrono]"))c.textContent=mmss((Date.now()-cours.debut)/1000);
+  if(repos){const r=(repos.fin-Date.now())/1000;
+    if(r<=0){const tard=r<-5;repos=null;dessinerBas();if(!tard){bip();toast("Repos terminé, à toi !")}}
+    else if($("#tRepos")){$("#tRepos").textContent=mmss(Math.ceil(r));$("#jauge").style.transform=`scaleX(${Math.min(1,r/repos.total)})`}}
+}
+setInterval(tic,500);
+
+/* ===== 8. IMPORT HEVY, SAUVEGARDE, RESTAURATION ===== */
+function lireCSV(t){ // découpe un fichier CSV en lignes et colonnes
+  const L=[];let l=[],c="",g=false;t=t.replace(/^\uFEFF/,"");
+  for(let i=0;i<t.length;i++){const k=t[i];
+    if(g){if(k==='"'){if(t[i+1]==='"'){c+='"';i++}else g=false}else c+=k}
+    else if(k==='"')g=true;else if(k===","){l.push(c);c=""}
+    else if(k==="\n"){l.push(c);L.push(l);l=[];c=""}else if(k!=="\r")c+=k}
+  if(c||l.length){l.push(c);L.push(l)}
+  const tete=L.shift()||[];return{tete,lignes:L.filter(x=>x.length===tete.length).map(x=>Object.fromEntries(tete.map((n,i)=>[n,x[i]])))};
+}
+const MOIS=[["janv","jan"],["fevr","feb"],["mars","mar"],["avr","apr"],["mai","may"],["juin","jun"],["juil","jul"],["aout","aug"],["sept","sep"],["oct"],["nov"],["dec"]];
+function lireDate(t){const m=norme(t).match(/^(\d+) ([a-z]+) (\d{4}) (\d+) (\d+)$/);if(!m)return NaN;
+  const i=MOIS.findIndex(a=>a.some(x=>m[2].startsWith(x)));return i<0?NaN:new Date(+m[3],i,+m[1],+m[4],+m[5]).getTime()}
+function importerHevy(lignes){
+  const seances=new Map(),perso=[],T={normal:"n",warmup:"e",dropset:"d",failure:"x"};let ignorees=0;
+  for(const r of lignes){
+    const debut=lireDate(r.start_time),fin=lireDate(r.end_time);
+    if(isNaN(debut)){ignorees++;continue}
+    const nom=r.title.replace(/\s+/g," ").trim()||"Séance",id="hevy-"+debut;
+    if(!seances.has(id))seances.set(id,{id,nom,debut,fin:isNaN(fin)?debut:fin,note:(r.description||"").replace(/\\n/g,"\n"),exos:[],dernier:""});
+    const s=seances.get(id),n=norme(r.exercise_title);
+    let e=ALIAS.get(n)||[...db.exosPerso,...perso].find(x=>norme(x.nom)===n)?.id;
+    if(!e){e=neuf();perso.push({id:e,nom:r.exercise_title,m:"aut"})}
+    if(s.dernier!==r.exercise_title||r.set_index==="0"){s.exos.push({e,note:(r.exercise_notes||"").replace(/\\n/g,"\n"),...(r.superset_id?{ss:r.superset_id}:{}),series:[]});s.dernier=r.exercise_title}
+    const y={t:T[r.set_type]||"n",kg:lire(r.weight_kg),reps:lire(r.reps)};
+    if(r.duration_seconds)y.sec=lire(r.duration_seconds);if(r.distance_km)y.km=lire(r.distance_km);
+    s.exos.at(-1).series.push(y);
+  }
+  const deja=new Set(db.seances.map(s=>s.id)),neuves=[...seances.values()].filter(s=>!deja.has(s.id));
+  neuves.forEach(s=>delete s.dernier);
+  const ancien=db;
+  db={...db,exosPerso:[...db.exosPerso,...perso],seances:[...db.seances,...neuves].sort((a,b)=>b.debut-a.debut)};
+  let nSplits=0;if(!db.splits.length){db.splits=mesSplits();nSplits=db.splits.length;db.reglages={...db.reglages,hevy:1}}
+  if(!sauver()){db=ancien;return}
+  cache.clear();onglet="entrainement";aller(null);
+  menu("Import terminé",(neuves.length?`Ajouté : ${pl(neuves.length,"séance")} et ${pl(neuves.flatMap(s=>s.exos).flatMap(x=>x.series).length,"série")}.`:"Rien de nouveau : ces séances étaient déjà dans l'appli.")+(nSplits?` Tes ${nSplits} splits sont là aussi.`:"")+(ignorees?` Attention : ${pl(ignorees,"ligne")} avec une date illisible n'ont pas été importées.`:""),[["Voir mes séances",fermer,"fort"]]);
+}
+$("#fichier").onchange=async ev=>{
+  const f=ev.target.files[0];ev.target.value="";if(!f)return;
+  const t=await f.text();
+  if(/^\s*\{/.test(t)){let d=null;try{d=JSON.parse(t)}catch{}
+    if(!formatOk(d))return toast("Ce fichier n'est pas une sauvegarde de The Rise");
+    return menu("Restaurer cette sauvegarde ?",`Elle contient ${pl(d.seances.length,"séance")}, ${pl(d.splits.length,"split")}, ${nb(d.poids?.length||0)} poids et ${pl(d.repas?.length||0,"aliment")} dans tes repas. Elle remplacera tout ce qui est dans l'appli (${pl(db.seances.length,"séance")}).`,[["Remplacer mes données",()=>{const a=db;db=completer(d);if(!sauver()){db=a;return fermer()}cache.clear();fermer();aller(null);toast("Sauvegarde restaurée")},"fort"]])}
+  const {tete,lignes}=lireCSV(t);
+  if(tete.includes("exercise_title")&&tete.includes("weight_kg"))return importerHevy(lignes);
+  if(tete.includes("date")&&tete.includes("weight_kg"))return importerPoids(lignes);
+  toast("Fichier non reconnu. Choisis « workout_data » ou « measurement_data ».");
+};
+$("#photo").onchange=ev=>{const f=ev.target.files[0];ev.target.value="";if(f)lirePhoto(f)};
+let telecharger=null;window.claude?.use?.("downloads").then(x=>telecharger=x).catch(()=>{}); // quand l'appli est ouverte par un lien Claude
+async function exporter(){
+  const d=new Date(),nom=`the-rise-sauvegarde-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.json`,texte=JSON.stringify(db);
+  if(window.claude?.use){
+    if(!telecharger)return toast("La sauvegarde n'est pas disponible ici");
+    try{await telecharger.save({filename:nom,data:texte});toast("Sauvegarde créée")}catch{toast("Sauvegarde annulée")}
+    return}
+  // sur téléphone : le menu de partage, pour choisir « Enregistrer dans Fichiers »
+  const f=new File([texte],nom,{type:"application/json"});
+  if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});toast("Sauvegarde créée")}catch{toast("Sauvegarde annulée")}return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(f);
+  a.download=nom;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast("Sauvegarde créée")}
+
+/* ===== 9. LES ACTIONS (ce que fait chaque bouton) ===== */
+const listeActive=()=>ecran==="editeur"?brouillon.exos:cours.exos;
+const maj=()=>{if(ecran==="seance")sauverCours();else brouillon.modifie=true;dessiner()};
+const exoSeance=({e,ech,n,d=0,r})=>({e,note:"",...(r==null?{}:{r}),series:[...Array(ech).fill("e"),...Array(n).fill("n"),...Array(d).fill("d")].map(t=>({t}))});
+const creerExo=e=>{ if(ecran==="editeur")return{e,ech:0,n:3};const a=avant(e);const c=k=>a.filter(s=>s.t===k).length;return exoSeance({e,ech:c("e"),n:a.length-c("e")-c("d")||(exo(e).duree?1:3),d:c("d")})};
+function demarrer(id){const p=db.splits.find(x=>x.id===id);
+  cours={id:neuf(),sid:id,nom:p?p.nom:"Séance libre",debut:Date.now(),exos:p?p.exos.map(exoSeance):[]};sauverCours();fermer();aller("seance")}
+const saisie=(e,s)=>{const [a,b]=colonnes(e),y={t:s.t};if(e.duree){const m=lire(s[a]);y.kg=null;y.reps=null;y.sec=m==null?null:Math.round(m*60);y.km=lire(s[b])}else{const r=lire(s[b]);y.kg=lire(s[a]);y.reps=r==null?null:Math.round(r)}return y};
+const valide=(e,s)=>s.ok&&colonnes(e).every(c=>!String(s[c]??"").trim()||lire(s[c])!=null)&&!!(e.duree?saisie(e,s).sec:saisie(e,s).reps);
+function enregistrerSeance(){
+  const s={id:cours.id,...(cours.sid?{sid:cours.sid}:{}),nom:cours.nom,debut:cours.debut,fin:Date.now(),note:"",exos:cours.exos.map(x=>({e:x.e,note:x.note.trim(),series:x.series.filter(y=>valide(exo(x.e),y)).map(y=>saisie(exo(x.e),y))})).filter(x=>x.series.length)};
+  db.seances=[s,...db.seances].sort((a,b)=>b.debut-a.debut);
+  if(!sauver()){db.seances=db.seances.filter(x=>x!==s);return fermer()}
+  cours=null;repos=null;sauverCours();cache.clear();fermer();detailId=s.id;aller("detail");toast("Séance enregistrée, bravo !")}
+const ACT={...ACT_NUT,...ACT_PROG,
+  onglet:d=>{onglet=d.v;nbHisto=8;aller(null)},
+  fermer,voile:(d,ev)=>{if(ev.target.classList.contains("voile"))fermer()},suite:d=>suite[d.v](),
+  "fermer-ecran":retour,reduire:()=>aller(null),reprendre:()=>aller("seance"),
+  "histo-plus":()=>{nbHisto+=20;dessiner()},detail:d=>{detailId=d.v;ouvrir("detail")},split:d=>{splitId=d.v;ouvrir("split")},fiche:d=>{ficheId=d.v;ouvrir("fiche")},
+  "splits-hevy":()=>menu("Mettre mes 4 splits de Hevy ?","Ils remplacent les splits affichés ici. Ton historique ne change pas.",[["Mettre mes 4 splits",()=>{db.splits=mesSplits();db.reglages.hevy=1;sauver();fermer();dessiner(false)},"fort"]]),
+  "splits-garder":()=>{db.reglages.hevy=1;sauver();dessiner()},
+  calendrier:()=>{nbMois=6;ouvrir("calendrier")},"mois-plus":()=>{nbMois+=12;dessiner()},
+  jour:d=>{const l=db.seances.filter(s=>dateISO(s.debut)===d.v),va=s=>{fermer();detailId=s.id;ouvrir("detail")};l.length===1?va(l[0]):menu("Séances de ce jour","",l.map(s=>[s.nom,()=>va(s)]))},
+  poids:()=>ouvrir("poids"),"poids-noter":d=>noterPoids(d.v),corriger:corrigerSerie,"tous-exos":()=>{tousMesExos=true;dessiner()},
+  mesure:d=>{const u=vue(d.g);u.m=d.v;dessiner()},
+  periode:d=>menu("Période","",Object.entries(graphes[d.g].o.P||PERIODES).map(([k,v])=>[v[0],()=>{Object.assign(vue(d.g),{p:k,i:null});fermer();d.g==="nut"?dessiner():redessiner(d.g)},graphes[d.g].per===k?"fort":""])),
+  importer:()=>$("#fichier").click(),exporter,
+  "reglage-repos":d=>{db.reglages.repos=Math.min(600,Math.max(0,db.reglages.repos+ +d.v));sauver();dessiner()},
+  demarrer:d=>cours?menu("Une séance est déjà en cours",`« ${cours.nom} » n'est pas terminée.`,[["La reprendre",()=>{fermer();aller("seance")},"fort"],["L'abandonner et démarrer l'autre",()=>demarrer(d.v),"danger"]]):demarrer(d.v),
+  "split-neuf":()=>{brouillon={id:neuf(),nom:"",exos:[],neuf:true};ouvrir("editeur")},
+  "split-modifier":d=>{brouillon=structuredClone(db.splits.find(x=>x.id===d.v));ouvrir("editeur")},
+  "repos-exo":d=>{const x=listeActive()[d.v];let v=x.r??db.reglages.repos;const f=()=>{suite=[()=>{v=Math.max(0,v-15);f()},()=>{v=Math.min(600,v+15);f()},()=>{x.r=v;const p=ecran==="seance"&&db.splits.find(p=>p.id===cours.sid)?.exos.find(y=>y.e===x.e);if(p){p.r=v;sauver()}fermer();maj()}];
+    feuille(`<h2>Repos</h2><p class="doux">${esc(exo(x.e).nom)}</p><div class="pas" style="margin:20px 0"><button class="rond" data-a="suite" data-v="0" aria-label="15 secondes de moins">${ico("moins")}</button><b style="font-size:26px">${minSec(v)}</b><button class="rond" data-a="suite" data-v="1" aria-label="15 secondes de plus">${ico("plus")}</button></div><div class="pile"><button class="bouton fort" data-a="suite" data-v="2">Valider</button><button class="bouton" data-a="fermer">Annuler</button></div>`)};f()},
+  "split-menu":d=>{const p=db.splits.find(x=>x.id===d.v);menu(p.nom,"",[["Modifier",()=>{fermer();ACT["split-modifier"]({v:p.id})},"fort"],
+    ["Dupliquer",()=>{db.splits.push({...structuredClone(p),id:neuf(),nom:p.nom+" (copie)"});sauver();fermer();aller(null)}],
+    ["Supprimer",()=>menu("Supprimer ce split ?","Tes séances passées restent dans l'historique.",[["Supprimer",()=>{db.splits=db.splits.filter(x=>x!==p);sauver();fermer();aller(null)},"danger"]]),"danger"]])},
+  "editeur-retour":()=>brouillon.modifie?menu("Quitter sans enregistrer ?","Tes changements sur ce split seront perdus.",[["Quitter",()=>{fermer();retour()},"danger"]]):retour(),
+  "editeur-ok":()=>{const p={id:brouillon.id,nom:brouillon.nom.trim(),exos:brouillon.exos};
+    if(!p.nom){$("#nomSplit").focus();return toast("Donne un nom à ton split")}if(!p.exos.length)return toast("Ajoute au moins un exercice");
+    const i=db.splits.findIndex(x=>x.id===p.id);if(i<0)db.splits.push(p);else db.splits[i]=p;if(sauver()){retour();toast("Split enregistré")}},
+  nb:d=>{const x=brouillon.exos[d.v],v=(x[d.k]||0)+ +d.d;if(v<(d.k==="n"?1:0)||v>15)return;x[d.k]=v;maj()},
+  "exo-ajouter":()=>ouvrirChoix(true,ids=>{listeActive().push(...ids.map(creerExo));maj()}),
+  "exo-menu":d=>{const l=listeActive(),i=+d.v,bouge=k=>()=>{[l[i],l[i+k]]=[l[i+k],l[i]];fermer();maj()};
+    const enlever=()=>{l.splice(i,1);fermer();maj()},fait=ecran==="seance"&&l[i].series.some(s=>s.ok);
+    menu(exo(l[i].e).nom,"",[["Remplacer par un autre",()=>ouvrirChoix(false,([e])=>{l[i]=ecran==="editeur"?{...l[i],e}:creerExo(e);maj()})],
+      ...(i?[["Monter",bouge(-1)]]:[]),...(i<l.length-1?[["Descendre",bouge(1)]]:[]),
+      ["Enlever",fait?()=>menu("Enlever cet exercice ?","Les séries déjà cochées seront perdues.",[["Enlever",enlever,"danger"]]):enlever,"danger"]].filter(b=>!(fait&&b[0].startsWith("Remplacer"))))},
+  puce:d=>{choix.m=d.v;dessinerChoix();$("#listeExos").scrollTop=0},
+  choisir:d=>{if(!choix.multi)return finChoix([d.v]);const i=choix.pris.indexOf(d.v);i<0?choix.pris.push(d.v):choix.pris.splice(i,1);dessinerChoix()},
+  "choix-ok":()=>finChoix(choix.pris),
+  "exo-neuf":()=>{const c=choix;c.mNeuf=c.m||"aut";
+    feuille(`<h2>Créer un exercice</h2><label class="champnom" style="margin-top:16px" for="nomExo">Nom</label><input class="champ" id="nomExo" maxlength="60" value="${esc(c.q)}"><p class="petit doux" style="margin-top:16px">Muscle travaillé</p><div class="puces" id="pucesNeuf" style="flex-wrap:wrap">${Object.entries(MUSCLES).map(([k,v])=>`<button class="puce" data-a="exo-neuf-m" data-v="${k}" aria-pressed="${k===c.mNeuf}">${v}</button>`).join("")}</div><div class="pile" style="margin-top:16px"><button class="bouton fort" data-a="exo-neuf-ok">Créer et ajouter</button><button class="bouton" data-a="fermer">Annuler</button></div>`)},
+  "exo-neuf-m":d=>{choix.mNeuf=d.v;for(const b of document.querySelectorAll("#pucesNeuf .puce"))b.setAttribute("aria-pressed",b.dataset.v===d.v)},
+  "exo-neuf-ok":()=>{const nom=$("#nomExo").value.trim();if(!nom)return toast("Donne un nom à l'exercice");
+    let e=tousExos().find(x=>norme(x.nom)===norme(nom));if(!e){e={id:neuf(),nom,m:choix.mNeuf};db.exosPerso.push(e);if(!sauver())return}
+    finChoix([...choix.pris.filter(x=>x!==e.id),e.id])},
+  "serie-plus":d=>{const l=cours.exos[d.v].series;l.push({t:"n"});maj()},
+  "serie-menu":d=>{const l=cours.exos[d.v].series,s=l[d.s];menu("Type de série","",[...Object.entries(TYPES).map(([k,v])=>[v[1],()=>{s.t=k;fermer();maj()},s.t===k?"fort":""]),["Supprimer la série",()=>{l.splice(d.s,1);fermer();maj()},"danger"]])},
+  cocher:d=>{const x=cours.exos[d.v],s=x.series[d.s],e=exo(x.e);
+    if(s.ok){s.ok=false;return maj()}
+    const p=serieAvant(x,+d.s);for(const c of colonnes(e))if(!String(s[c]??"").trim()&&val(p,c)!=null)s[c]=String(val(p,c)).replace(".",",");
+    const [a,b]=colonnes(e);for(const c of [a,b])if(String(s[c]??"").trim()&&lire(s[c])==null){maj();return toast("Un des nombres n'est pas valide")}
+    s.ok=true;if(!valide(e,s)){s.ok=false;maj();return toast(e.duree?"Note d'abord la durée":"Note d'abord tes répétitions")}
+    if(x.series[+d.s+1]?.t!=="d")lancerRepos(x.r);maj()},
+  "repos-moins":()=>{repos.fin-=15e3;tic()},"repos-plus":()=>{repos.fin+=15e3;repos.total=Math.max(repos.total,(repos.fin-Date.now())/1000);tic()},"repos-stop":()=>{repos=null;dessinerBas()},
+  terminer:()=>{const l=cours.exos.flatMap(x=>x.series.map(s=>valide(exo(x.e),s))),ok=l.filter(Boolean).length,reste=l.length-ok;
+    if(!ok)return toast("Coche au moins une série avant de terminer");
+    menu("Terminer la séance ?",`${pl(ok,"série")} ${ok>1?"faites":"faite"}.`+(reste?` ${pl(reste,"série")} non ${reste>1?"cochées ne seront pas enregistrées":"cochée ne sera pas enregistrée"}.`:""),[["Terminer et enregistrer",enregistrerSeance,"fort"]])},
+  abandonner:()=>menu("Abandonner la séance ?","Rien de cette séance ne sera enregistré.",[["Abandonner",()=>{cours=null;repos=null;sauverCours();fermer();aller(null)},"danger"]]),
+  "seance-suppr":()=>menu("Supprimer cette séance ?","On ne pourra pas la récupérer, sauf avec une sauvegarde.",[["Supprimer",()=>{db.seances=db.seances.filter(x=>x.id!==detailId);sauver();cache.clear();fermer();retour()},"danger"]])
+};
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(b)ACT[b.dataset.a](b.dataset,ev)});
+document.addEventListener("input",ev=>{const t=ev.target,d=t.dataset;
+  if(d.i==="aliment"){nut.q=t.value;dessinerAliments();$("#listeA").scrollTop=0}
+  if(d.i==="quantite"){por.q=t.value;apports()}
+  if(d.i==="but-kcal"){const k=lire(t.value);if(k){const b=butsA(k);for(const [,,c] of MACROS)$("#o-"+c).value=b[c]}infoButs()}
+  if(d.i==="prog")bp[d.c]=t.value;
+  if(d.i==="question"){question=t.value;if($("#envoi"))$("#envoi").textContent=texteCoach()}
+  if(d.i==="recherche"){choix.q=t.value;dessinerChoix()}
+  if(d.i==="nom-split"){brouillon.nom=t.value;brouillon.modifie=true}
+  if(d.i==="note"){cours.exos[d.v].note=t.value;sauverCours()}
+  if(d.i==="serie"){cours.exos[d.v].series[d.s][d.c]=t.value;sauverCours()}});
+document.addEventListener("keydown",ev=>{if(ev.key==="Enter"){const o={codeTape:"code-ok",qte:"quantite-ok"}[ev.target.id];if(o)ACT[o]({});else if(ev.target.type==="search")ev.target.blur()}
+if(ev.key==="Escape"&&$("#fenetre").innerHTML)fermer();
+  const s=ev.target.closest?.("svg.trace"),p={ArrowLeft:-1,ArrowRight:1}[ev.key];if(s&&p){ev.preventDefault();const g=graphes[s.dataset.g];vue(s.dataset.g).i=Math.max(0,Math.min(g.pts.length-1,g.i+p));redessiner(s.dataset.g)}});
+// si l'appli est ouverte dans deux fenêtres, elles restent d'accord
+addEventListener("storage",()=>{charger();cache.clear();if(dans("editeur"))return;fermer();if((dans("seance")&&!cours)||(dans("detail")&&!db.seances.some(s=>s.id===detailId))||(dans("split")&&!db.splits.some(s=>s.id===splitId)))aller(null);else dessiner()});
+
+let bloque=false;try{charger()}catch{bloque=true}
+navigator.storage?.persist?.();
+// une fois installée, l'appli s'ouvre aussi sans réseau (voir hors-ligne.js)
+if(!window.claude&&location.protocol.startsWith("http"))navigator.serviceWorker?.register("hors-ligne.js",{updateViaCache:"none"}).catch(()=>{});
+try{if(Date.now()-sessionStorage.getItem("fonte.scan")<6e4)onglet="nutrition";sessionStorage.removeItem("fonte.scan")}catch{} // la page se recharge parfois quand on autorise la caméra
+dessiner(false);
+if(bloque)menu("Enregistrement bloqué","Ici, l'appli ne peut rien garder en mémoire. Télécharge le fichier et ouvre-le dans Chrome, Edge ou Safari.",[["J'ai compris",fermer,"fort"]]);
+</script>
+</body>
+</html>
