@@ -157,6 +157,9 @@ a.bouton{color:#fff;text-decoration:none}
 .jourbar{margin:12px 0;background:var(--carte);border-radius:14px;padding:2px}.jourbar .pousse{text-align:center;min-height:44px}.jourbar b::first-letter{text-transform:uppercase}
 .macros{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin-top:16px}.macros>span{min-width:0}
 .jaugette{display:block;height:6px;border-radius:3px;background:var(--creux);margin-top:6px;overflow:hidden}.jaugette i{display:block;height:100%;border-radius:3px;background:var(--bleu)}
+.blocs{list-style:none;margin:16px 0;padding:0;display:grid;gap:12px}.blocs p{margin:8px 0 0}
+.modele{margin-top:12px;padding:12px;border-radius:12px;background:var(--creux);line-height:1.9;overflow-wrap:anywhere}.mot{color:var(--bleu);font-weight:600}
+#erreurPas{margin:12px 0 0;padding:12px;border-radius:12px;background:var(--creux)}
 .deuxcol{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
 .repas{margin-top:20px;min-height:48px}.repas h2{font-size:18px}.rond.ajout{background:var(--plein);color:#fff;width:44px;height:44px}
 .carte.liste{padding:4px 16px;margin-top:8px}.liste .record,.exo{overflow-wrap:anywhere}.liste .num,.exo>.num{flex:none}
@@ -460,7 +463,7 @@ const vide=()=>({v:1,exosPerso:[],splits:[],seances:[],poids:[],repas:[],aliment
 let db=vide(),cours=null;
 const formatOk=d=>d&&d.v===1&&["exosPerso","splits","seances"].every(k=>Array.isArray(d[k]))&&d.reglages;
 // les données d'avant les étapes 2 et 4 n'ont ni poids ni repas
-function completer(d){for(const k of["poids","repas","plats","pas","ecarts"])if(!Array.isArray(d[k]))d[k]=[];const butOk=b=>!!b&&nombresOk(b,["kcal","p","l","g","f"])&&b.kcal>0;d.ecarts=d.ecarts.filter(x=>x&&[x.du,x.au].every(j=>/^\d{4}-\d\d-\d\d$/.test(j))&&butOk(x.but));if(d.reglages.but&&!butOk(d.reglages.but))delete d.reglages.but;d.pas=d.pas.filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.j)&&Number.isFinite(x.n));for(const k of["moi","bot"])if(d.reglages[k]!=null&&typeof d.reglages[k]!=="string")delete d.reglages[k];if(d.reglages.bot&&!/^https:\/\/claude\.ai\/project\/[\w-]+$/.test(d.reglages.bot))delete d.reglages.bot;if(!d.aliments||typeof d.aliments!=="object"||Array.isArray(d.aliments))d.aliments={};if(!progOk(d.programme))d.programme=null;const c=d.programme?.coach;if(c&&!(Number.isFinite(c.t)&&(c.kcal==null||Number.isFinite(c.kcal))&&Array.isArray(c.semaine)&&c.semaine.every(x=>typeof x==="string")&&Array.isArray(c.repas)&&c.repas.every(x=>x&&typeof x.quoi==="string"&&typeof x.moment==="string")))delete d.programme.coach;return d}
+function completer(d){for(const k of["poids","repas","plats","pas","ecarts"])if(!Array.isArray(d[k]))d[k]=[];const butOk=b=>!!b&&nombresOk(b,["kcal","p","l","g","f"])&&b.kcal>0;d.ecarts=d.ecarts.filter(x=>x&&[x.du,x.au].every(j=>/^\d{4}-\d\d-\d\d$/.test(j))&&butOk(x.but));if(d.reglages.but&&!butOk(d.reglages.but))delete d.reglages.but;d.pas=d.pas.filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.j)&&Number.isFinite(x.n));for(const x of d.pas)if(x.k!=null&&!Number.isFinite(x.k))delete x.k;for(const k of["moi","bot"])if(d.reglages[k]!=null&&typeof d.reglages[k]!=="string")delete d.reglages[k];if(d.reglages.bot&&!/^https:\/\/claude\.ai\/project\/[\w-]+$/.test(d.reglages.bot))delete d.reglages.bot;if(!d.aliments||typeof d.aliments!=="object"||Array.isArray(d.aliments))d.aliments={};if(!progOk(d.programme))d.programme=null;const c=d.programme?.coach;if(c&&!(Number.isFinite(c.t)&&(c.kcal==null||Number.isFinite(c.kcal))&&Array.isArray(c.semaine)&&c.semaine.every(x=>typeof x==="string")&&Array.isArray(c.repas)&&c.repas.every(x=>x&&typeof x.quoi==="string"&&typeof x.moment==="string")))delete d.programme.coach;return d}
 // un programme abîmé est ignoré, le reste des données est gardé
 const nombresOk=(o,l)=>l.every(k=>Number.isFinite(o[k])),progOk=p=>!!p&&["perte","maintien","prise"].includes(p.but)&&["h","f"].includes(p.sexe)&&nombresOk(p,["age","taille","sem","t0","kg0","cible","voulu"])&&(p.gras==null||Number.isFinite(p.gras))&&(p.semaines==null||Number.isFinite(p.semaines))&&Array.isArray(p.etapes)&&p.etapes.length>0&&p.etapes.every(e=>e&&nombresOk(e,["t","kcal","pas","kg"]))
 function charger(){
@@ -818,7 +821,7 @@ PAGES.nutrition=()=>{const j=leJour(),l=duJour(j),B=buts(j),k=total(l,0);
   return `${titre("nutrition",rond("reglage","buts","Mes objectifs"))}
   <div class="ligne jourbar">${rond("retour","jour-moins","Jour précédent")}<button class="pousse" data-a="jour-choix"><b>${nomJour(j)}</b></button>${j<auj()?rond("droite","jour-plus","Jour suivant"):'<span style="width:44px"></span>'}</div>
   <button class="carte" style="width:100%" data-a="analyse"><span class="ligne">${anneau(k,B.kcal)}<span class="pousse"><b class="num" style="font-size:26px">${nk(k)}</b> <span class="doux">kcal</span><br><span class="doux num">${reste(k,B.kcal)}</span></span>${ico("droite")}</span>
-   <span class="macros">${MACROS.map(([n,i,c])=>`<span><span class="petit"><span class="doux">${n}</span> <b class="num">${nk(total(l,i))}</b><span class="doux num">/${B[c]} g</span></span>${jauge(total(l,i),B[c])}</span>`).join("")}</span>${j===auj()&&ecartDu()?`<span class="petit doux" style="display:block;margin-top:12px">${finEcart()}</span>`:""}</button>
+   <span class="macros">${MACROS.map(([n,i,c])=>`<span><span class="petit"><span class="doux">${n}</span> <b class="num">${nk(total(l,i))}</b><span class="doux num">/${B[c]} g</span></span>${jauge(total(l,i),B[c])}</span>`).join("")}</span>${j===auj()&&ecartDu()?`<span class="petit doux" style="display:block;margin-top:12px">${finEcart()}</span>`:""}${brulees(j)==null?"":`<span class="petit doux num" style="display:block;margin-top:12px">Brûlées en bougeant : ${nk(brulees(j))} kcal${db.programme?", déjà comptées dans ton objectif":""}.</span>`}</button>
   <div class="deuxcol"><button class="bouton fort" data-a="manger">${ico("loupe")}Chercher</button><button class="bouton" data-a="scanner">${ico("code")}Scanner</button></div>
   ${Object.entries(REPAS).map(([m,[nom,part]])=>{const r=l.filter(x=>x.m===m);return `<section><div class="ligne repas"><h2 class="pousse">${nom}</h2><span class="doux petit num">${nk(total(r,0))} / ${nk(B.kcal*part)} kcal</span><button class="rond ajout" data-a="manger" data-v="${m}" aria-label="Ajouter ${REPAS[m][2]}">${ico("plus")}</button></div>
     ${r.length?`<div class="carte liste">${r.map(x=>{const a=aliment(x.a);return `<button class="record" data-a="mange" data-v="${esc(x.id)}"><span class="pousse">${esc(a.n)}<br><span class="petit doux num">${esc(quantite(x))}</span></span><span class="num">${nk(apport(x,0))} kcal</span></button>`}).join("")}${r.length>1?`<button class="record bleu" data-a="plat-garder" data-v="${m}"><b class="pousse">Enregistrer ce repas</b>${ico("droite")}</button>`:""}</div>`:""}</section>`}).join("")}`};
@@ -1175,21 +1178,79 @@ let bilanBoutons=[];
 const carteProg=()=>{const p=db.programme;return p?`<button class="carte" style="width:100%" data-a="programme"><span class="ligne"><span class="pousse"><span class="petit doux">Mon programme · ${p.but==="maintien"?"rester à "+kg1(p.cible):kg1(p.kg0)+" → "+kg1(p.cible)}</span><br><b style="font-size:18px">${bilan().titre}</b></span><span class="doux">${ico("droite")}</span></span></button>${conseils()}<button class="bouton fort" style="margin-top:12px" data-a="coach">Parler à mon coach</button>`
   :`<div class="carte pile" style="margin-top:16px"><h3>Mon programme</h3><p class="doux">Ton coach te pose quelques questions, puis crée un programme fait pour toi. The Rise vérifie ses chiffres.</p><button class="bouton fort" data-a="coach-creer">Créer avec mon coach</button><button class="bouton" data-a="programme">Faire un calcul simple</button></div>`};
 
-/* --- mes pas : notés à la main pour l'instant --- */
+/* --- mes pas : notés à la main, ou envoyés par l'app Raccourcis de l'iPhone ---
+   db.pas = [{j: jour, n: pas, k: calories brûlées en bougeant (si on les a)}] */
 const butPas=()=>db.programme?.etapes.at(-1).pas||8000;
-const pasDu=j=>db.pas.find(x=>x.j===j)?.n;
+const pasDu=j=>db.pas.find(x=>x.j===j)?.n,brulees=j=>db.pas.find(x=>x.j===j)?.k;
 const pasMoyens=n=>moyenne(db.pas.filter(x=>{const k=joursAvant(new Date(x.j+"T12:00").getTime());return k>=1&&k<=n}).map(x=>x.n));
 const marche=n=>{const m=Math.max(5,Math.round(n/500)*5);return m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+String(m%60).padStart(2,"0"):"")}; // environ 100 pas par minute
 function cartePas(){const n=pasDu(auj()),but=butPas(),reste=but-(n||0),m=pasMoyens(7);
   return `<div class="section"><h2>Mes pas</h2><button class="lien" data-a="pas-noter">Noter</button></div><button class="carte" style="width:100%" data-a="pas-noter"><b class="num" style="font-size:26px">${n==null?"–":nk(n)}</b> <span class="doux num">/ ${nk(but)} aujourd'hui</span><span class="jaugette"><i style="width:${Math.min(100,(n||0)/but*100)}%"></i></span>
-  <span class="doux" style="display:block;margin-top:10px">${n==null?"Regarde tes pas dans l'app Santé, puis note-les ici.":reste>0?`Il te reste ${nk(reste)} pas, environ ${marche(reste)} de marche.`:"Objectif atteint, bravo !"}${m==null?"":` Moyenne des 7 derniers jours : ${nk(m)}.`}</span></button>`}
+  <span class="doux" style="display:block;margin-top:10px">${n==null?db.reglages.raccourci?"Touche le bouton pour récupérer tes pas.":"Regarde tes pas dans l'app Santé, puis note-les ici.":reste>0?`Il te reste ${nk(reste)} pas, environ ${marche(reste)} de marche.`:"Objectif atteint, bravo !"}${m==null?"":` Moyenne des 7 derniers jours : ${nk(m)}.`}${brulees(auj())==null?"":` ${nk(brulees(auj()))} kcal brûlées en bougeant aujourd'hui.`}</span></button>
+  ${window.claude?"":db.reglages.raccourci?`<a class="bouton" style="margin-top:12px" href="${LIEN_PAS}" data-a="pas-lancer">Mettre à jour mes pas</a>`:'<button class="bouton" style="margin-top:12px" data-a="raccourci">Récupérer mes pas de l\'iPhone</button>'}`}
 function noterPas(){
   suite=[()=>{const n=lire($("#nbPas").value.replace(/\s/g,"")),j=$("#jourPas").value;if(n==null||n>100000)return toast("Entre un nombre de pas, 100 000 au plus");
     if(!j||j>auj())return toast("Choisis une date, au plus tard aujourd'hui");
-    const a=db.pas;db.pas=[...a.filter(x=>x.j!==j),{j,n:Math.round(n)}].sort((x,y)=>x.j<y.j?1:-1);if(!sauver()){db.pas=a;return}fermer();dessiner();toast("Pas enregistrés")}];
+    const a=db.pas;db.pas=[...a.filter(x=>x.j!==j),{...a.find(x=>x.j===j),j,n:Math.round(n)}].sort((x,y)=>x.j<y.j?1:-1);if(!sauver()){db.pas=a;return}fermer();dessiner();toast("Pas enregistrés")}];
   feuille(`<h2>Noter mes pas</h2><label class="champnom" style="margin-top:16px" for="nbPas">Nombre de pas</label><input class="champ" id="nbPas" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="${nk(butPas())}" value="${pasDu(auj())??""}">
    <label class="champnom" style="margin-top:14px" for="jourPas">Jour</label><input class="champ" id="jourPas" type="date" max="${auj()}" value="${auj()}">
-   <div class="pile" style="margin-top:20px"><button class="bouton fort" data-a="suite" data-v="0">Enregistrer</button><button class="bouton" data-a="fermer">Annuler</button></div>`);$("#nbPas").focus()}
+   <div class="pile" style="margin-top:20px"><button class="bouton fort" data-a="suite" data-v="0">Enregistrer</button>${db.reglages.raccourci&&!window.claude?'<button class="bouton" data-a="raccourci">Revoir le réglage du raccourci</button>':""}<button class="bouton" data-a="fermer">Annuler</button></div>`);$("#nbPas").focus()}
+
+/* Une appli web n'a pas le droit de lire Santé. L'app Raccourcis, si : elle copie les pas des derniers jours,
+   et on les colle ici. Le texte attendu : les dates, puis les nombres, un par ligne (« KCAL » avant les calories). */
+const LIEN_PAS="shortcuts://run-shortcut?name="+encodeURIComponent("Mes pas"),CLE_P="fonte.pas";
+const adresseAppli=()=>"webapp://"+location.host+location.pathname.replace(/index\.html$/,"");
+function lirePas(texte){
+  const T={n:{d:[],v:[]},k:{d:[],v:[]}},rien={erreur:"Je ne trouve pas de pas dans ce qui a été copié. Relance le raccourci, puis colle."};let m="n";
+  if(typeof texte!=="string"||texte.length>9000)return rien;
+  for(let l of texte.normalize("NFC").replace(/[\u00a0\u202f\u2009]/g," ").split(/[\r\n;]+/)){l=l.trim().toLowerCase();if(!l)continue;
+    if(/^(kcal|calories|[ée]nergie active)\s*:?$/.test(l)){m="k";continue}if(/^pas\s*:?$/.test(l)){m="n";continue}
+    const jour=(a,b,c)=>{const d=new Date(+a,b,+c,12);T[m].d.push(d.getDate()===+c?dateISO(d.getTime()):"");return " "},mois=x=>MOIS.findIndex(a=>a.some(y=>norme(x).startsWith(y)));
+    l=l.replace(/\d{4}-\d\d-\d\dt[\d:.]+z/g,x=>{T[m].d.push(dateISO(Date.parse(x.toUpperCase())));return " "})
+     .replace(/(\d{4})-(\d\d)-(\d\d)(t[\d:.]+([+-]\d\d:?\d\d)?)?/g,(x,a,b,c)=>jour(a,b-1,c)).replace(/(\d{1,2})\/(\d{1,2})\/(\d{4})/g,(x,c,b,a)=>jour(a,b-1,c))
+     .replace(/(\d{1,2})(?:er)? ([a-zà-ÿ]{3,9})\.? (\d{4})/g,(x,c,b,a)=>mois(b)<0?x:jour(a,mois(b),c)).replace(/([a-z]{3,9})\.? (\d{1,2}),? (\d{4})/g,(x,b,c,a)=>mois(b)<0?x:jour(a,mois(b),c))
+     .replace(/\d{1,2}:\d\d(:\d\d)?( ?[ap]m\b)?/g," ").replace(/\b(lun|mar|mer|jeu|ven|sam|dim)[a-z]*\.?/g," ");
+    const u=/kj/.test(l)?4.184:1,reste=l.replace(/à|\b(at|pas|steps?|count|nombre|kcal|cal|kj)\b/g," ").replace(/^[\s,|:=-]+|[\s,|:=-]+$/g,"");
+    if(!reste)continue;const c=reste.replace(/ (?=\d{3}(\D|$))/g,"");if(!/^\d+([.,]\d+)*$/.test(c))return rien;
+    const max=m==="n"?1e5:2e4,mille=/^\d{1,3}([.,]\d{3})+$/.test(c)?+c.replace(/[.,]/g,""):NaN,n=(mille<=max?mille:+c.replace(",","."))/u;
+    if(!(n<=max))return{erreur:"Un des nombres est trop grand pour être vrai."};T[m].v.push(Math.round(n))}
+  if(!T.n.v.length)return rien;const J=new Map();
+  for(const c of["n","k"]){const{d,v}=T[c];if(!v.length)continue;
+    if(!d.length&&v.length===1)d.push(auj());
+    if(d.length!==v.length||d.includes(""))return{erreur:d.length?`Il y a ${pl(d.length,"date")} pour ${pl(v.length,"nombre")}. Dans l'action Texte, vérifie « Date de début », puis « Valeur ».`:"Il y a plusieurs nombres, mais pas les dates. Dans l'action Texte, ajoute « Date de début » au-dessus de « Valeur »."};
+    if(new Set(d).size<d.length)return{erreur:"Il y a plusieurs nombres pour le même jour. Dans la première action du raccourci, mets « Regrouper par » sur « Jour »."};
+    d.forEach((j,i)=>{if(j<=auj())J.set(j,{...J.get(j),[c]:v[i]})})}
+  // « les 7 derniers jours » commence à la même heure il y a 7 jours : ce premier jour est coupé, on ne le prend pas
+  const l=[...J.keys()].sort();if(l.length>2&&joursAvant(new Date(l[0]+"T12:00").getTime())>=7)J.delete(l[0]);
+  return J.size?{jours:J}:{erreur:"Ces pas ne sont pas datés des derniers jours."}}
+function prendrePas(texte){const x=lirePas(texte);if(x.erreur)return x.erreur;
+  const a=db.pas,M=new Map(a.map(y=>[y.j,y]));for(const[j,y]of x.jours)if(y.n!=null||M.has(j))M.set(j,{...M.get(j),j,...y});
+  const avant=db.reglages.raccourci;db.pas=[...M.values()].sort((y,z)=>y.j<z.j?1:-1);db.reglages.raccourci=true;
+  if(!sauver()){db.pas=a;db.reglages.raccourci=avant;return "Enregistrement impossible."}
+  try{localStorage.removeItem(CLE_P)}catch{}
+  const n=x.jours.get(auj())?.n;toast(n==null?`Pas mis à jour (${pl(x.jours.size,"jour")})`:`${nk(n)} pas aujourd'hui`);return ""}
+function fenetrePas(){try{localStorage.setItem(CLE_P,Date.now())}catch{}
+  feuille(`<h2>Coller mes pas</h2><p class="doux" style="margin-top:8px">Le raccourci « Mes pas » vient de copier tes pas. Touche le bouton, puis la petite bulle «&nbsp;Coller&nbsp;».</p><p id="erreurPas" role="alert" hidden></p>
+  <div class="pile" style="margin-top:16px"><button class="bouton fort" data-a="pas-coller">Coller mes pas</button><button class="bouton" data-a="pas-fermer">Annuler</button></div>
+  <details style="margin-top:16px"><summary>Ça ne marche pas ?</summary><p class="doux petit">Colle ici à la main ce que le raccourci a copié. Si The Rise ne comprend pas, envoie ce texte à Claude.</p><textarea class="champ" id="textePas" rows="5" aria-label="Texte copié par le raccourci"></textarea><button class="bouton" style="margin-top:12px" data-a="pas-lire">Lire ce texte</button></details>`)}
+function recevoirPas(t){const e=prendrePas(t);if(!e){fermer();if(ecran==="raccourci")aller(null);return dessiner()}
+  const x=$("#erreurPas");if(!x)return toast(e);x.textContent=e;x.hidden=false;$("#textePas").value=String(t).slice(0,2000);$("#textePas").closest("details").open=true}
+// si un jour le raccourci peut ouvrir l'appli avec les pas dans l'adresse, on les prend directement
+function pasDansAdresse(){const m=(location.hash+location.search).match(/[#?&]pas=([^&#]*)/);if(!m)return;let t=m[1];try{t=decodeURIComponent(t.replace(/\+/g," "))}catch{}
+  history.replaceState(null,"",location.pathname);onglet="progres";ecran=null;const e=prendrePas(t);dessiner(false);if(e)toast(e)}
+const bloc=(n,titre,texte,modele)=>`<li class="carte"><b>${n}. ${titre}</b><p class="doux">${texte}</p>${modele?`<div class="modele">${modele}</div>`:""}</li>`,mot=x=>`<span class="mot">${x}</span>`;
+PAGES.raccourci=()=>`<div class="barre">${rond("retour","fermer-ecran","Retour")}<span class="pousse" style="text-align:center">Mes pas de l'iPhone</span><span style="width:44px"></span></div>
+  <p class="doux" style="margin-top:12px">Ton iPhone compte déjà tes pas. L'app Raccourcis, déjà installée dessus, peut les lire et les donner à The Rise. Tu fais ce réglage une seule fois, en 5 minutes environ.</p>
+  <ol class="blocs">
+  ${bloc(1,"Crée le raccourci",`Ouvre l'app <b>Raccourcis</b> et touche <b>+</b>. Touche le nom en haut, puis <b>Renommer</b>, et écris exactement <b>Mes pas</b>.`)}
+  ${bloc(2,"Cherche les pas",`Dans la recherche d'actions, tape <b>santé</b> et choisis <b>Rechercher des échantillons de santé</b>. Règle les mots bleus comme ici. Si tu ne vois pas « Regrouper par », touche la petite flèche de l'action.`,`Rechercher les échantillons où<br>Type est ${mot("Pas")}<br>Date de début est dans les derniers ${mot("7")} ${mot("jours")}<br>Regrouper par ${mot("Jour")}`)}
+  ${bloc(3,"Écris les dates et les nombres",`Ajoute l'action <b>Texte</b>. Dedans, mets la variable <b>Échantillons de santé</b> (au-dessus du clavier), va à la ligne, et mets-la une deuxième fois. Touche la première et choisis <b>Date de début</b>. Touche la deuxième et choisis <b>Valeur</b>.`,`${mot("Date de début")}<br>${mot("Valeur")}`)}
+  ${bloc(4,"Copie-les",`Ajoute l'action <b>Copier dans le presse-papiers</b>. Elle prend le texte toute seule.`,`Copier ${mot("Texte")} dans le presse-papiers`)}
+  ${bloc(5,"Reviens ici tout seul",`Ajoute l'action <b>Ouvrir les URL</b> et colle cette adresse dedans.`,`Ouvrir ${mot(esc(adresseAppli()))}`)}</ol>
+  <div class="pile"><button class="bouton" data-a="adresse-copier">Copier l'adresse</button>
+  <p class="doux">Le raccourci est prêt ? Touche ce bouton. La première fois, l'iPhone demande plusieurs autorisations : accepte-les.</p>
+  <a class="bouton fort" href="${LIEN_PAS}" data-a="pas-lancer">Essayer maintenant</a></div>
+  <p class="petit doux" style="margin:16px 0">Tes pas restent dans ton téléphone. Selon ta version d'iOS, certains noms changent un peu.</p>`;
 
 /* --- le coach ---
    Deux façons de lui parler, avec les mêmes règles (coach.js) :
@@ -1215,7 +1276,7 @@ function mesChiffres(){
   if(db.poids.length){const S=new Map();for(const x of db.poids){const k=lundi(x.t).getTime();S.has(k)||S.set(k,[]);S.get(k).push(x.kg)}L.push("","POIDS (moyenne par semaine)",[...S].slice(0,8).reverse().map(([t,l])=>`semaine du ${d(t)} : ${kg1(moyenne(l))} (${pl(l.length,"pesée")})`).join("\n"));
     const v=poidsDepuis(0,10);if(v.length)L.push("Pesées des 10 derniers jours : "+[...v].reverse().map(x=>`${jc(x.t)} ${kg1(x.kg)}`).join(", "));const r=depenseReelle();if(r)L.push(`Dépense estimée avec mes vrais chiffres : ${nk(a50(r))} kcal par jour.`)}
   L.push("",`PAS (objectif : ${nk(butPas())} par jour)`);
-  if(db.pas.length){L.push(db.pas.filter(x=>joursAvant(new Date(x.j+"T12:00").getTime())<8).reverse().map(x=>`${x.j===auj()?"aujourd'hui, jusqu'ici":jc(x.j+"T12:00")} : ${nk(x.n)}`).join("\n")||"Rien de noté ces 8 derniers jours.");const q=pasMoyens(28);if(q)L.push(`Moyenne sur 4 semaines : ${nk(q)}.`)}else L.push("Pas encore notés.");
+  if(db.pas.length){L.push(db.pas.filter(x=>joursAvant(new Date(x.j+"T12:00").getTime())<8).reverse().map(x=>`${x.j===auj()?"aujourd'hui, jusqu'ici":jc(x.j+"T12:00")} : ${nk(x.n)}${x.k==null?"":`, ${nk(x.k)} kcal brûlées en bougeant`}`).join("\n")||"Rien de noté ces 8 derniers jours.");const q=pasMoyens(28);if(q)L.push(`Moyenne sur 4 semaines : ${nk(q)}.`)}else L.push("Pas encore notés.");
   L.push("","NUTRITION",`Objectif par jour : ${nk(B.kcal)} kcal, protéines ${B.p} g, lipides ${B.l} g, glucides ${B.g} g.${ecartDu()?` C'est un objectif spécial, jusqu'au ${jourLong(ecartDu().au)}. Objectif normal : ${nk(butsFixes().kcal)} kcal, protéines ${butsFixes().p} g.`:""}`);
   for(let k=7;k>=1;k--){const j=dateISO(Date.now()-k*864e5),l=duJour(j);L.push(`${jc(j+"T12:00")} : ${l.length?`${nk(total(l,0))} kcal, protéines ${nk(total(l,1))} g`:"rien de noté"}`)}
   if(m.jours){const l=db.repas.filter(r=>{const j=joursAvant(new Date(r.j+"T12:00").getTime());return j>=1&&j<=14}),T=new Map();for(const r of l)T.set(r.a,(T.get(r.a)||0)+apport(r,0));
@@ -1337,7 +1398,9 @@ const ACT_PROG={
   programme:()=>{bp=null;ouvrir("programme")},"prog-retour":()=>{const m=bp&&db.programme;bp=null;m?dessiner(false):retour()},"prog-modifier":()=>{remplirProg();dessiner(false)},
   "prog-puce":d=>{bp[d.c]=d.v;dessiner()},"prog-ok":validerProg,"prog-genre":d=>{genre=d.v;dessiner()},bilan:d=>bilanBoutons[d.v](),
   "prog-arreter":()=>menu("Arrêter ce programme ?","Tes poids, tes repas et tes objectifs de calories restent. Tu pourras en refaire un quand tu veux.",[["Arrêter",()=>{const a=db.programme;db.programme=null;if(!sauver()){db.programme=a;return}fermer();retour()},"danger"]]),
-  coach:()=>ouvrir("coach"),"coach-creer":()=>{question=CREER;ouvrir("coach")},"pas-noter":noterPas,
+  coach:()=>ouvrir("coach"),"coach-creer":()=>{question=CREER;ouvrir("coach")},"pas-noter":noterPas,raccourci:()=>{fermer();ouvrir("raccourci")},"pas-lancer":fenetrePas,"pas-fermer":()=>{try{localStorage.removeItem(CLE_P)}catch{}fermer()},"pas-lire":()=>recevoirPas($("#textePas").value),
+  "pas-coller":()=>{const rate=()=>{const x=$("#erreurPas");if(x){x.textContent="Je n'ai pas pu lire la copie. Touche « Coller » dans la petite bulle, ou colle ci-dessous à la main.";x.hidden=false;$("#textePas").closest("details").open=true}};navigator.clipboard?.readText?navigator.clipboard.readText().then(recevoirPas,rate):rate()},
+  "adresse-copier":()=>toast(copier(adresseAppli())?"Adresse copiée":"Copie bloquée ici"),
   "coach-idee":d=>{question=QUESTIONS[d.v]===QUESTIONS[1]?CREER:QUESTIONS[d.v];$("#question").value=question;if($("#envoi"))$("#envoi").textContent=texteCoach()},
   "coach-envoyer":()=>envoyer(),"coach-stop":()=>attente?.stop.abort(),"coach-reglages":reglagesCoach,"coach-coller":collerFiche,"coach-fiche":d=>{const x=lireFiche(chat[d.v]?.t);if(x)montrerFiche(x)},
   "coach-ouvrir":(d,ev)=>{const t=texteCoach();if(copier(t))return toast("Copié. Colle-le dans Claude");
@@ -1543,6 +1606,9 @@ navigator.storage?.persist?.();
 if(!window.claude&&location.protocol.startsWith("http"))navigator.serviceWorker?.register("hors-ligne.js",{updateViaCache:"none"}).catch(()=>{});
 try{if(Date.now()-sessionStorage.getItem("fonte.scan")<6e4)onglet="nutrition";sessionStorage.removeItem("fonte.scan")}catch{} // la page se recharge parfois quand on autorise la caméra
 dessiner(false);
+if(!bloque){pasDansAdresse();addEventListener("hashchange",pasDansAdresse);
+  // l'iPhone recharge parfois l'appli pendant que le raccourci tourne
+  try{if(Date.now()-localStorage.getItem(CLE_P)<12e4){onglet="progres";dessiner(false);fenetrePas()}else localStorage.removeItem(CLE_P)}catch{}}
 if(bloque)menu("Enregistrement bloqué","Ici, l'appli ne peut rien garder en mémoire. Télécharge le fichier et ouvre-le dans Chrome, Edge ou Safari.",[["J'ai compris",fermer,"fort"]]);
 </script>
 </body>
