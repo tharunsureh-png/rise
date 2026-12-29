@@ -157,21 +157,19 @@ a.bouton{color:#fff;text-decoration:none}
 .monde{position:relative;margin:0 8px}.monde>svg{position:absolute;inset:0;width:100%;height:100%}.monde>svg path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .monde>svg .bord{stroke:#000;stroke-width:16px}.monde>svg .loin{stroke:#5a5a62;stroke-width:5px;stroke-dasharray:1 13}.monde>svg .lueur{stroke:#fff;opacity:.16;stroke-width:16px}.monde>svg .fait{stroke:#e4e4ea;stroke-width:5px}
 .niveau{position:absolute;transform:translate(-50%,-50%);display:block}
-.medaille{position:relative;display:grid;place-items:center;flex:none;width:62px;height:62px;border-radius:50%;font-size:24px;text-shadow:none;border:2px solid #4a4a50;background:radial-gradient(circle at 35% 25%,#3c3c42,#17171a 75%);box-shadow:0 5px 0 #0b0b0d,0 8px 14px #000;color:#8b8b94}
-.medaille svg.i{width:26px;height:26px}.medaille.gagne{border-color:#fff;background:linear-gradient(145deg,#fff,#a9a9b2 45%,#e9e9ee 60%,#7d7d87);color:#111;box-shadow:0 5px 0 #55555e,0 8px 16px #000}
-.medaille.gagne svg.i{stroke-width:3.500}.medaille.encours{border:3px solid #fff;background:radial-gradient(circle at 35% 25%,#4ba2ff,var(--plein) 70%);color:#fff;box-shadow:0 5px 0 #06407f,0 0 26px #5cabffb0}
-.medaille.boss,.medaille.fin{width:78px;height:78px}.medaille.boss>img{width:56px;height:56px}.medaille.fin{width:124px;height:124px}.medaille.fin>img{width:100%;height:100%;border-radius:50%}
-.medaille.gagne.boss{background:radial-gradient(circle at 35% 25%,#6a6a74,#232328 80%)}.ferme>img{opacity:.45}
-.medaille>i{position:absolute;right:-4px;bottom:-4px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#2c2c2e;border:2px solid #000;color:#b6b6be}.medaille>i svg.i{width:15px;height:15px}.medaille.gagne>i{background:#fff;color:#111}
+.arme{display:block;background:url(armes.webp) 0 0/800% 500% no-repeat;filter:drop-shadow(0 2px 3px #000)}
+.medaille{position:relative;display:grid;place-items:center;flex:none;width:74px;height:74px;border-radius:50%;font-size:24px;text-shadow:none;border:2px solid #4a4a50;background:radial-gradient(circle at 35% 25%,#3c3c42,#17171a 75%);box-shadow:0 5px 0 #0b0b0d,0 8px 14px #000;color:#8b8b94}
+.medaille .arme{width:92%;height:92%}.medaille.gagne{border:3px solid #e9e9ef;background:radial-gradient(circle at 40% 30%,#4c4c56,#131316 78%);box-shadow:0 5px 0 #77777f,0 0 18px #ffffff40}
+.medaille.encours{width:86px;height:86px;border:3px solid #5cabff;background:radial-gradient(circle at 40% 30%,#1d4f8c,#08182c 80%);box-shadow:0 5px 0 #06407f,0 0 28px #3d9bffb0}.medaille.ferme{border-color:#3a3a40;background:radial-gradient(circle at 40% 30%,#232327,#0c0c0e 78%)}.medaille.ferme .arme{opacity:.55}
+.medaille.boss{width:92px;height:92px}.medaille.fin{width:136px;height:136px}.medaille.fin.ferme .arme{opacity:.8}
 .note{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;line-height:1.25}.note b{display:block;font-size:18px}.note.droite{left:calc(100% + 12px)}.note.gauche{right:calc(100% + 12px);text-align:right}.note.dessus{top:auto;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%)}.note.dessus b{font-size:22px}
-.niveau .moi{position:absolute;left:50%;bottom:calc(100% - 12px);margin-left:-23px;z-index:1;filter:drop-shadow(0 3px 5px #000)}
+.niveau .moi{position:absolute;left:50%;bottom:calc(100% - 10px);margin-left:-22px;z-index:1;filter:drop-shadow(0 3px 5px #000)}
 .zone{position:absolute;left:50%;transform:translate(-50%,-50%);padding:4px 14px;border-radius:14px;background:#000;border:1px solid var(--trait);font-size:13px;font-weight:600;color:var(--doux);white-space:nowrap}
-.depart{position:absolute;left:50%;transform:translate(-50%,-50%);text-align:center;background:#000;border:1px solid var(--trait);border-radius:16px;padding:8px 18px;white-space:nowrap}.depart b{display:block;font-size:18px}
-.piste{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;text-align:center}.piste>span{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px}.piste>span+span::before{content:"";position:absolute;top:20px;right:50%;width:100%;border-top:3px dotted #5a5a62}.piste>.fait+span::before{border-top:3px solid #e4e4ea}
-.medaille.mini{z-index:1;width:42px;height:42px;font-size:17px;box-shadow:0 3px 0 #0b0b0d}.mini.gagne{box-shadow:0 3px 0 #55555e}.mini.encours{box-shadow:0 3px 0 #06407f,0 0 14px #5cabff90}.mini svg.i{width:19px;height:19px}.mini.boss>img{width:32px;height:32px}.mini>i{display:none}
-.preuves{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.preuves span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;background:var(--creux);color:var(--doux);font-weight:600}.preuves .ok{background:linear-gradient(145deg,#fff,#b9b9c2);color:#111}
-.fete{text-align:center;padding-top:8px}.fete img{display:block;margin:0 auto 14px;border-radius:24px;filter:drop-shadow(0 0 22px #ffffff80)}.fete p{margin-top:10px}
-@media (prefers-reduced-motion:no-preference){.niveau .moi{animation:flotte 1.8s ease-in-out infinite}@keyframes flotte{50%{transform:translateY(-6px)}}.fete img{animation:surgit .7s cubic-bezier(.2,1.6,.4,1)}@keyframes surgit{from{transform:scale(.2) rotate(-14deg);opacity:0}}}
+.depart{position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;background:#000;border:1px solid var(--trait);border-radius:16px;padding:8px 18px;white-space:nowrap}.depart b{display:block;font-size:18px}.depart .arme{width:52px;height:52px}
+.piste{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;text-align:center}.piste>span{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px}.piste>span+span::before{content:"";position:absolute;top:27px;right:50%;width:100%;border-top:3px dotted #5a5a62}.piste>.fait+span::before{border-top:3px solid #e4e4ea}
+.piste>span{justify-content:flex-end}.medaille.mini{z-index:1;width:56px;height:56px;box-shadow:0 3px 0 #0b0b0d}.mini.gagne{box-shadow:0 3px 0 #77777f}.mini.encours{box-shadow:0 3px 0 #06407f,0 0 16px #3d9bff90}
+.fete{text-align:center;padding-top:8px}.fete .arme{width:190px;height:190px;margin:0 auto 10px;filter:drop-shadow(0 0 14px #ffffff50);-webkit-mask:radial-gradient(circle,#000 58%,#0000 72%);mask:radial-gradient(circle,#000 58%,#0000 72%)}.fete p{margin-top:10px}
+@media (prefers-reduced-motion:no-preference){.niveau .moi{animation:flotte 1.8s ease-in-out infinite}@keyframes flotte{50%{transform:translateY(-6px)}}.fete .arme{animation:surgit .7s cubic-bezier(.2,1.6,.4,1)}@keyframes surgit{from{transform:scale(.2) rotate(-14deg);opacity:0}}}
 /* nutrition */
 .jourbar{margin:12px 0;background:var(--carte);border-radius:14px;padding:2px}.jourbar .pousse{text-align:center;min-height:44px}.jourbar b::first-letter{text-transform:uppercase}
 .macros{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin-top:16px}.macros>span{min-width:0}
@@ -484,7 +482,7 @@ const formatOk=d=>d&&d.v===1&&["exosPerso","splits","seances"].every(k=>Array.is
 // les données d'avant les étapes 2 et 4 n'ont ni poids ni repas
 function completer(d){for(const k of["poids","repas","plats","pas","ecarts"])if(!Array.isArray(d[k]))d[k]=[];const butOk=b=>!!b&&nombresOk(b,["kcal","p","l","g","f"])&&b.kcal>0;d.ecarts=d.ecarts.filter(x=>x&&[x.du,x.au].every(j=>/^\d{4}-\d\d-\d\d$/.test(j))&&butOk(x.but));if(d.reglages.but&&!butOk(d.reglages.but))delete d.reglages.but;d.pas=d.pas.filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.j)&&Number.isFinite(x.n));for(const x of d.pas)if(x.k!=null&&!Number.isFinite(x.k))delete x.k;for(const k of["moi","bot"])if(d.reglages[k]!=null&&typeof d.reglages[k]!=="string")delete d.reglages[k];if(d.reglages.bot&&!/^https:\/\/claude\.ai\/project\/[\w-]+$/.test(d.reglages.bot))delete d.reglages.bot;if(!d.aliments||typeof d.aliments!=="object"||Array.isArray(d.aliments))d.aliments={};if(!progOk(d.programme))d.programme=null;const c=d.programme?.coach;if(c&&!(Number.isFinite(c.t)&&(c.kcal==null||Number.isFinite(c.kcal))&&Array.isArray(c.semaine)&&c.semaine.every(x=>typeof x==="string")&&Array.isArray(c.repas)&&c.repas.every(x=>x&&typeof x.quoi==="string"&&typeof x.moment==="string")))delete d.programme.coach;return d}
 // un programme abîmé est ignoré, le reste des données est gardé
-const nombresOk=(o,l)=>l.every(k=>Number.isFinite(o[k])),progOk=p=>!!p&&["perte","maintien","prise"].includes(p.but)&&["h","f"].includes(p.sexe)&&nombresOk(p,["age","taille","sem","t0","kg0","cible","voulu"])&&(p.gras==null||Number.isFinite(p.gras))&&(p.semaines==null||Number.isFinite(p.semaines))&&Array.isArray(p.etapes)&&p.etapes.length>0&&p.etapes.every(e=>e&&nombresOk(e,["t","kcal","pas","kg"]))
+const nombresOk=(o,l)=>l.every(k=>Number.isFinite(o[k])),progOk=p=>!!p&&["perte","maintien","prise"].includes(p.but)&&["h","f"].includes(p.sexe)&&nombresOk(p,["age","taille","sem","t0","kg0","cible","voulu"])&&(p.gras==null||Number.isFinite(p.gras))&&(p.semaines==null||Number.isFinite(p.semaines))&&Array.isArray(p.etapes)&&p.etapes.length>0&&p.etapes.every(e=>e&&nombresOk(e,["t","kcal","pas","kg"])&&(e.r==null||e.r>0&&e.r<=5))
 function charger(){
   const brut=localStorage.getItem(CLE);
   if(brut){
@@ -512,7 +510,7 @@ const mmss=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.flo
 const duree=ms=>{const m=Math.round(ms/6e4);return m<60?m+" min":Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")};
 const jour=t=>new Date(t).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
 const TRACES={droite:"M9 5l7 7-7 7",chrono:"M12 21a8 8 0 100-16 8 8 0 000 16M12 13l3-3M9.500 2h5",liste:"M8 5H6v16h12V5h-2M9 3h6v4H9zM9 12h6M9 16h6",plus:"M12 5v14M5 12h14",moins:"M5 12h14",fermer:"M6 6l12 12M18 6L6 18",retour:"M15 5l-7 7 7 7",bas:"M5 9l7 7 7-7",haut:"M5 15l7-7 7 7",
- coche:"M5 12.5l4.5 4.5L19 7.5",points:"M5 12h.01M12 12h.01M19 12h.01",cadenas:"M8 11V8a4 4 0 018 0v3M6 11h12v9H6z",
+ coche:"M5 12.5l4.5 4.5L19 7.5",points:"M5 12h.01M12 12h.01M19 12h.01",
  reglage:"M4 7h9M19 7h1M4 17h1M11 17h9M13 7a3 3 0 106 0 3 3 0 00-6 0M5 17a3 3 0 106 0 3 3 0 00-6 0",loupe:"M11 18a7 7 0 100-14 7 7 0 000 14zM16 16l5 5",code:"M3 8V5a1 1 0 011-1h3M17 4h3a1 1 0 011 1v3M21 16v3a1 1 0 01-1 1h-3M7 20H4a1 1 0 01-1-1v-3M7.500 8v8M11 8v8M13.500 8v8M16.500 8v8",};
 const ico=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path class="${n==="points"?"p":""}" d="${TRACES[n]}"/></svg>`;
 const rond=(n,a,nom,x="")=>`<button class="rond" data-a="${a}" ${x} aria-label="${esc(nom)}">${ico(n)}</button>`;
@@ -1043,8 +1041,8 @@ const ACT_NUT={
 };
 
 /* ===== 5 quater. LE PROGRAMME =====
-   db.programme : {but, sexe, age, taille, gras, sem: séances par semaine, t0: départ, kg0, cible, semaines, voulu, etapes:[{t,kcal,pas,kg}]}
-   Une étape = les calories et les pas à partir de ce jour-là. Tout est calculé ici, sans IA et sans Internet. */
+   db.programme : {but, sexe, age, taille, gras, sem: séances par semaine, t0: départ, kg0, cible, semaines, voulu, etapes:[{t,kcal,pas,kg,r?}]}
+   Une étape = les calories et les pas à partir de ce jour-là. r = le rythme choisi, en kilos par semaine. Tout est calculé ici, sans IA et sans Internet. */
 const BUTS={perte:"Perdre du gras",maintien:"Me maintenir",prise:"Prendre du muscle"};
 const PLANCHER={h:1500,f:1200}; // l'appli ne propose jamais moins de calories
 const SEM=7*864e5,a50=x=>Math.round(x/50)*50;
@@ -1060,18 +1058,20 @@ function depense(p,kg,pas,k=0){
   return(base*1.25+.000375*kg*pas+p.sem/7*3.5*kg)*(p.but==="perte"?1-.05*Math.min(1,k/8):1)} // au régime, le corps économise un peu
 // le poids attendu, semaine après semaine ; au début c'est surtout de l'eau qui bouge
 function prevoir(p,n){
-  const eau=k=>p.but==="maintien"?0:(p.but==="perte"?-1:1)*p.kg0*.01*(1-Math.exp(-k)),l=[{t:p.t0,v:p.kg0}];let kg=p.kg0,e=p.etapes[0];
+  const d=p.deja||0,eau=k=>p.but==="maintien"?0:(p.but==="perte"?-1:1)*p.kg0*.01*(Math.exp(-d)-Math.exp(-d-k)),l=[{t:p.t0,v:p.kg0}];let kg=p.kg0,e=p.etapes[0];
   for(let k=1;k<=n;k++){const t=p.t0+k*SEM,f=p.etapes.findLast(x=>x.t<=t-SEM/2)||e,saut=f!==e?{t:f.t,v:f.kg}:null;if(saut){e=f;kg=e.kg-eau(k-1)}
     let plus=0;if(p===db.programme&&db.ecarts.length)for(let i=0;i<7;i++){const x=ecartDu(dateISO(t-SEM+i*864e5));if(x)plus+=x.but.kcal-e.kcal} // les semaines à part comptent aussi
-    kg-=((depense(p,kg,e.pas,k-1)-e.kcal)*7-plus)/7700;l.push({t,v:kg+eau(k),saut})} // saut : on repart du vrai poids quand les objectifs changent
+    kg-=((depense(p,kg,e.pas,k-1+d)-e.kcal)*7-plus)/7700;l.push({t,v:kg+eau(k),saut})} // saut : on repart du vrai poids quand les objectifs changent
   return l}
 function calculer(p,pas){ // les calories pour arriver au but dans le temps voulu, sans jamais aller trop vite
   const T=depense(p,p.kg0,pas),essai=(kcal,n)=>prevoir({...p,etapes:[{t:p.t0,kcal,pas,kg:p.kg0}]},n);
   if(p.but==="maintien")return{kcal:a50(T),semaines:12};
-  const perte=p.but==="perte";let a=perte?Math.max(PLANCHER[p.sexe],T*.7,T-1000):T,b=perte?Math.max(a,T):T*1.12;
-  for(let i=0;i<30;i++){const m=(a+b)/2;if(essai(m,p.voulu).at(-1).v>p.cible)b=m;else a=m}
-  const kcal=perte?Math.max(PLANCHER[p.sexe],a50(a)):a50(a),n=essai(kcal,104).findIndex(x=>perte?x.v<=p.cible+.1:x.v>=p.cible-.1);
-  return{kcal,semaines:n<0?null:Math.abs(n-p.voulu)<2?p.voulu:n}}
+  // les limites : jamais plus de 1 000 kcal ou 35 % en moins par jour, ni plus de 1 % du poids par semaine
+  const perte=p.but==="perte",w=perte?Math.max(p.voulu,Math.ceil((p.kg0-p.cible)/(p.kg0*.01)-1e-9)):p.voulu,bas=perte?Math.max(PLANCHER[p.sexe],T*.65,T-1000):T,haut=perte?Math.max(bas,T):T*1.12;let a=bas,b=haut;
+  for(let i=0;i<30;i++){const m=(a+b)/2;if(essai(m,w).at(-1).v>p.cible)b=m;else a=m}
+  const kcal=perte?Math.max(PLANCHER[p.sexe],a50(a)):a50(a),n=essai(kcal,104).findIndex(x=>atteint(p,x.v)),serre=w>p.voulu||(perte?a<bas+1:a>haut-1);
+  return{kcal,semaines:!serre||n>0&&Math.abs(n-p.voulu)<(p.voulu<5?1:2)?p.voulu:n<0?null:n}}
+const atteint=(p,v)=>p.but==="perte"?v<=p.cible+.1:v>=p.cible-.1;
 function butsProg(p,kcal){const ref=p.but==="perte"?p.cible:p.kg0;
   const pr=Math.round(Math.min(ref*(p.but==="perte"?2:1.8),kcal*.1,200)/5)*5,l=Math.round(Math.min(Math.max(.7*ref,kcal*.25/9),kcal*.35/9));
   return{kcal,p:pr,l,g:Math.max(0,Math.round((kcal-4*pr-9*l)/4)),f:30}}
@@ -1086,11 +1086,28 @@ function mange(n){ // les jours finis où les repas ont l'air notés en entier
   const v=[...J.values()].filter(k=>k>=800);return{jours:v.length,moy:moyenne(v)||0}}
 function depenseReelle(){const l=poidsDepuis(0,21),m=mange(21);return l.length>=6&&m.jours>=14?m.moy-pente(l)*1100:null}
 
-const finPrevue=p=>{if(p.etapes.length<2||p.but==="maintien")return p.semaines;const l=prevoir(p,156),k=l.findLastIndex(x=>x.saut),n=l.findIndex((x,i)=>i>=k&&(p.but==="perte"?x.v<=p.cible+.1:x.v>=p.cible-.1));return n<1?null:n};
+/* le rythme d'une étape : celui que j'ai choisi, sinon la moyenne prévue avec ses calories.
+   v : kilos par semaine ; sur : on sait quand le but est atteint ; pas : semaines par niveau ; n : nombre de niveaux */
+function decoupe(p,j=p.etapes.length-1){const e=p.etapes[j],d=Math.max(0,p.but==="perte"?e.kg-p.cible:p.cible-e.kg);let v=e.r||(j?0:p.semaines?d/p.semaines:0),sur=!!v;
+  if(!v){const l=prevoir({...p,etapes:p.etapes.slice(0,j+1)},Math.ceil(Math.max(0,e.t-p.t0)/SEM)+104),k=Math.max(0,l.findLastIndex(x=>x.saut)),n=l.findIndex((x,i)=>i>=k&&i&&atteint(p,x.v));
+    if(n>0){v=d/Math.max(1,(l[n].t-e.t)/SEM);sur=true}else v=Math.abs(l[k].v-l[k+12].v)/12}
+  v=Math.max(v,.02);const pas=Math.max(1,Math.ceil(.2/v-1e-9)),n=Math.max(1,Math.round(d/(v*pas)-1e-9));return{v,sur,pas,n:sur?n:Math.min(n,13)}}
+// le poids prévu, w semaines après le début de l'étape j
+function surPlan(p,j,w){const e=p.etapes[j],{v,sur,pas,n}=decoupe(p,j);return sur&&w>=n*pas-.01?p.cible:p.but==="perte"?Math.max(p.cible,e.kg-v*w):Math.min(p.cible,e.kg+v*w)}
+function planPoids(p,n){if(p.but==="maintien"||!decoupe(p).sur)return prevoir(p,n);let avant=null;
+  return Array.from({length:n+1},(_,k)=>{const t=p.t0+k*SEM,j=Math.max(0,p.etapes.findLastIndex(x=>x.t<=t)),e=p.etapes[j],saut=avant&&avant!==e?{t:e.t,v:e.kg}:null;avant=e;return{t,v:surPlan(p,j,(t-e.t)/SEM),saut}})}
+const finPrevue=p=>{if(p.but==="maintien")return p.semaines;const t=niveaux(p).L.at(-1).t;return t?Math.max(1,Math.round((t-p.t0)/SEM)):null};
+const direRythme=(p,v)=>nb(p.but==="perte"?r1(v)||.1:Math.round(v*100)/100)+" kg par semaine";
+// changer de rythme à partir d'aujourd'hui. Trop rapide ? On cherche le plus rapide qui reste raisonnable.
+function reglerRythme(r){const p=db.programme,e=p.etapes.at(-1),jour0=joursAvant(p.t0)<=0,kg=jour0?p.kg0:poidsActuel(),d=p.but==="perte"?kg-p.cible:p.cible-kg;if(d<.3)return null;
+  const q={...p,...(p.gras&&!jour0?{gras:Math.max(3,grasA(p,kg))}:{}),kg0:kg,t0:Date.now(),deja:Math.max(0,joursAvant(p.t0)/7)},essai=x=>{const voulu=Math.max(1,Math.round(d/x)),c=calculer({...q,voulu},e.pas);return{r:x,kg,voulu,kcal:c.kcal,ok:c.semaines===voulu}};
+  let x=essai(r);const trop=!x.ok;for(let k=Math.ceil(r*10-1e-9)-1;!x.ok&&k>0;k--)x=essai(k/10);return{...x,trop}}
 
 /* --- le bilan : où j'en suis, et quoi changer --- */
-function changerEtape(kcal,pas){const p=db.programme,e=p.etapes.at(-1);
-  if(joursAvant(e.t)<=0)Object.assign(e,{kcal,pas});else p.etapes.push({t:Date.now(),kcal,pas,kg:poidsActuel()})}
+function changerEtape(kcal,pas,x){const p=db.programme,e=p.etapes.at(-1);
+  if(joursAvant(e.t)>0){p.etapes.push({t:Date.now(),kcal,pas,kg:x?x.kg:poidsActuel(),...(x?{r:x.r}:{})});return}
+  Object.assign(e,{kcal,pas});if(x){e.r=x.r;e.kg=x.kg}else delete e.r;
+  if(p.etapes.length<2&&p.but!=="maintien"){const n=x?x.voulu:prevoir({...p},104).findIndex((y,i)=>i&&atteint(p,y.v));p.semaines=n<1?null:n;p.voulu=p.semaines||p.voulu}}
 function essayer(f,mot){const a=JSON.stringify([db.programme||null,db.reglages,db.ecarts]);f();if(!sauver()){[db.programme,db.reglages,db.ecarts]=JSON.parse(a);return}fermer();dessiner(false);toast(mot)}
 const ajuster=(kcal,pas)=>()=>essayer(()=>{finirEcart();changerEtape(kcal,pas);if(butsFixes().kcal!==kcal)db.reglages.but=butsA(kcal)},"C'est changé. Prochain bilan dans 3 semaines");
 function versMaintien(){const p=db.programme,kg=poidsActuel(),q={...p,but:"maintien",...(p.gras?{gras:Math.max(3,grasA(p,kg))}:{}),t0:Date.now(),kg0:kg,cible:kg,semaines:12},pas=p.etapes.at(-1).pas;
@@ -1144,17 +1161,19 @@ function etapesProg(p,n){if(p.but==="maintien")return[];
 const champP=(k,n,u,x="")=>`<div class="ligne" style="margin-top:10px"><label class="pousse" for="p-${k}">${n}</label><input class="champ num" style="width:104px;text-align:center" id="p-${k}" data-i="prog" data-c="${k}" inputmode="decimal" autocomplete="off" maxlength="6" value="${esc(bp[k])}" ${x}><span class="doux" style="width:34px">${u}</span></div>`;
 const pucesP=(k,o)=>`<div class="puces" style="flex-wrap:wrap">${Object.entries(o).map(([v,n])=>`<button class="puce" data-a="prog-puce" data-c="${k}" data-v="${v}" aria-pressed="${bp[k]===v}">${n}</button>`).join("")}</div>`;
 function remplirProg(){const p=db.programme,e=p?.etapes.at(-1),f=x=>x==null?"":String(Math.round(x*10)/10).replace(".",","),r=db.seances.filter(s=>joursAvant(s.debut)<28).length;
-  bp={but:p?.but||"perte",sexe:p?.sexe||"",age:f(p?.age),taille:f(p?.taille),kg:db.poids[0]&&joursAvant(db.poids[0].t)<15?f(db.poids[0].kg):"",cible:p&&p.but!=="maintien"?f(p.cible):"",voulu:p&&p.but!=="maintien"?f(p.voulu):"12",gras:"",pas:f(e?.pas),sem:p?f(p.sem):r?String(Math.max(1,Math.round(r/4))):""}}
+  bp={but:p?.but||"perte",sexe:p?.sexe||"",age:f(p?.age),taille:f(p?.taille),kg:db.poids[0]&&joursAvant(db.poids[0].t)<15?f(db.poids[0].kg):"",cible:p&&p.but!=="maintien"?f(p.cible):"",voulu:p&&p.but!=="maintien"?f(p.voulu):"12",rythme:p?.but!=="maintien"&&e?.r?f(e.r):"",lien:p?.but!=="maintien"&&e?.r?"rythme":"voulu",gras:"",pas:f(e?.pas),sem:p?f(p.sem):r?String(Math.max(1,Math.round(r/4))):""};lierRythme()}
+function lierRythme(c){if(c==="voulu"||c==="rythme")bp.lien=c;const d=Math.abs((lire(bp.kg)||0)-(lire(bp.cible)||0)),pose=(k,v)=>{bp[k]=v;const x=$("#p-"+k);if(x)x.value=v};if(!lire(bp.kg)||!lire(bp.cible)||!d)return;
+  if(bp.lien==="rythme"){const r=lire(bp.rythme);if(r)pose("voulu",String(Math.max(1,Math.round(d/r))))}else{const w=lire(bp.voulu);if(w)pose("rythme",String(Math.round(d/w*100)/100).replace(".",","))}}
 function pageFormulaire(){return `<div class="barre">${rond("retour","prog-retour","Retour")}<span class="pousse" style="text-align:center">Mon programme</span><span style="width:44px"></span></div>
   <h2>Mon but</h2>${pucesP("but",BUTS)}
   <h2 style="margin-top:24px">Moi</h2>${pucesP("sexe",{h:"Homme",f:"Femme"})}${champP("age","Âge","ans")}${champP("taille","Taille","cm")}${champP("kg","Poids actuel","kg")}
   ${champP("gras","Taux de gras, si tu le connais","%")}
-  ${bp.but==="maintien"?"":`<h2 style="margin-top:24px">Mon objectif</h2>${champP("cible","Poids visé","kg")}${champP("voulu","En combien de temps","sem.")}`}
+  ${bp.but==="maintien"?"":`<h2 style="margin-top:24px">Mon objectif</h2>${champP("cible","Poids visé","kg")}${champP("rythme",bp.but==="perte"?"À perdre par semaine":"À prendre par semaine","kg")}${champP("voulu","En combien de temps","sem.")}<p class="petit doux" style="margin-top:10px">Remplis le rythme ou la durée : l'autre se calcule tout seul. Ta carte suit.</p>`}
   <h2 style="margin-top:24px">Mon activité</h2>${champP("pas","Pas par jour","pas")}${champP("sem","Séances par semaine","")}
   <button class="bouton fort" style="margin-top:24px" data-a="prog-ok">Calculer mon programme</button>
   <p class="petit doux" style="margin-top:14px">Le calcul est une estimation, pour un adulte en bonne santé. Grossesse, maladie, traitement ou trouble de l'alimentation : demande d'abord à ton médecin.</p>`}
 function validerProg(){
-  const x={};for(const [k,n,a,b,vide] of [["age","ton âge",10,100],["taille","ta taille en centimètres",120,230],["kg","ton poids actuel",35,300],["gras","ton taux de gras",4,60,1],...(bp.but==="maintien"?[]:[["cible","ton poids visé",35,300],["voulu","le nombre de semaines",2,104]]),["pas","tes pas par jour",0,40000],["sem","tes séances par semaine",0,14]]){
+  const x={};for(const [k,n,a,b,vide] of [["age","ton âge",10,100],["taille","ta taille en centimètres",120,230],["kg","ton poids actuel",35,300],["gras","ton taux de gras",4,60,1],...(bp.but==="maintien"?[]:[["cible","ton poids visé",35,300],...(bp.lien==="rythme"?[["rythme","le rythme par semaine",.1,2]]:[]),["voulu","le nombre de semaines",1,104]]),["pas","tes pas par jour",0,40000],["sem","tes séances par semaine",0,14]]){
     if(vide&&!bp[k].trim())continue;x[k]=lire(bp[k].replace(/\s/g,""));if(x[k]==null||x[k]<a||x[k]>b){$("#p-"+k)?.focus();return toast(`Vérifie ${n} (entre ${nb(a)} et ${nb(b)})`)}}
   if(!bp.sexe)return toast("Choisis homme ou femme, pour le calcul");
   if(x.age<18)return menu("Pas avant 18 ans","Ces calculs sont faits pour les adultes. Avant 18 ans, le corps grandit encore : vois ça avec un médecin.",[]);
@@ -1163,74 +1182,95 @@ function validerProg(){
   if(bp.but==="prise"&&x.cible<=x.kg)return toast("Le poids visé doit être plus haut que ton poids actuel");
   if(perte&&x.cible<mini)return menu("Ce poids est trop bas",`À ta taille, descendre sous ${mini} kg n'est pas bon pour la santé. Choisis un poids visé plus haut.`,[]);
   const p={but:bp.but,sexe:bp.sexe,age:x.age,taille:x.taille,...(x.gras?{gras:x.gras}:{}),sem:x.sem,t0:Date.now(),kg0:x.kg,cible:bp.but==="maintien"?x.kg:x.cible,voulu:bp.but==="maintien"?12:Math.round(x.voulu)},c=calculer(p,x.pas);
-  p.semaines=c.semaines;p.etapes=[{t:p.t0,kcal:c.kcal,pas:x.pas,kg:x.kg}];
+  p.semaines=c.semaines;p.etapes=[{t:p.t0,kcal:c.kcal,pas:x.pas,kg:x.kg,...(x.rythme&&p.but!=="maintien"&&c.semaines===p.voulu?{r:x.rythme}:{})}];
   const go=()=>{const a=db.poids;bp=null;db.poids=[{t:midi(Date.now()),kg:x.kg},...a.filter(q=>!memeJour(q.t,Date.now()))].sort((q,r)=>r.t-q.t);
     essayer(()=>{finirEcart();db.programme=p;db.reglages.but=butsProg(p,c.kcal)},"Programme prêt. Tes objectifs dans Fuel sont à jour")};
   db.programme?menu("Remplacer ton programme ?","Le nouveau programme repart d'aujourd'hui. Tes poids, tes repas et tes séances ne changent pas.",[["Remplacer",go,"fort"]]):go()}
-/* --- la carte : un niveau par semaine, à débloquer un par un ---
-   Le poids de chaque niveau vient du poids attendu (prevoir). Un niveau s'ouvre avec 2 pesées réussies en 7 jours :
-   une seule ne suffit pas, car le poids bouge tout seul d'un jour à l'autre. Rien n'est enregistré : tout se recalcule avec les pesées. */
+/* --- Level : la carte, un niveau par semaine, à débloquer un par un ---
+   Le poids et la date de chaque niveau viennent du programme : poids de départ, poids visé et rythme par semaine (decoupe).
+   Un niveau s'ouvre tout seul dès qu'une pesée est au poids du niveau. Rien n'est enregistré : tout se recalcule avec les pesées. */
 const r1=x=>Math.round(x*10)/10;
-function niveaux(){const p=db.programme;if(!p||p.but==="maintien")return null;
-  const perte=p.but==="perte",mieux=(a,b)=>perte?a<=b:a>=b,F=finPrevue(p),N=F||Math.min(156,Math.max(12,Math.floor(joursAvant(p.t0)/7)+12)),l=prevoir(p,N),cible=r1(p.cible);
-  const J=[...db.poids].filter(x=>midi(x.t)>midi(p.t0)&&joursAvant(x.t)>=0).sort((a,b)=>a.t-b.t),bon=(x,kg)=>mieux(r1(x.kg),kg);
-  const gagne=kg=>{let a=null;for(const x of J)if(bon(x,kg)){if(a!=null&&Math.round((midi(x.t)-midi(a))/864e5)<7)return x.t;a=x.t}return null};
+function niveaux(p=db.programme){if(!p||p.but==="maintien")return null;
+  const perte=p.but==="perte",mieux=(a,b)=>perte?a<=b:a>=b,cible=r1(p.cible),J=[...db.poids].filter(x=>midi(x.t)>midi(p.t0)&&joursAvant(x.t)>=0).sort((a,b)=>a.t-b.t),gagne=kg=>J.find(x=>mieux(r1(x.kg),kg))?.t||null;
   let L=[];
-  for(let k=1;k<=N;k++){const{t,v,saut}=l[k],avant=()=>L.at(-1)?.kg??r1(p.kg0);
-    if(saut)L=L.filter(n=>{const g=gagne(n.kg);return g&&midi(g)<=midi(saut.t)}); // le plan a changé : on garde les niveaux gagnés, les suivants repartent du vrai poids
-    const kg=r1(perte?Math.max(v,cible):Math.min(v,cible));if(Math.abs(avant()-kg)>.05&&mieux(kg,avant())&&(Math.abs(avant()-kg)>.15||kg===cible))L.push({kg,t,k})}
-  const z=L.at(-1);if(F&&z&&z.kg!==cible&&Math.abs(z.kg-cible)<=.6&&!gagne(z.kg))z.kg=cible;else if(z?.kg!==cible)L.push({kg:cible,t:F?l[N].t:null,k:N});
-  L.forEach((n,i)=>{n.g=gagne(n.kg);n.moins=r1(Math.abs((L[i-1]?.kg??p.kg0)-n.kg))});
+  p.etapes.forEach((e,j)=>{if(j)L=L.filter(n=>{const g=gagne(n.kg);return g&&midi(g)<=midi(e.t)}); // le plan a changé : on garde les niveaux gagnés, les suivants repartent du vrai poids
+    const {v,sur,pas,n}=decoupe(p,j);
+    for(let i=1;i<=n;i++){const fin=i===n,kg=fin?cible:r1(e.kg+(perte?-1:1)*v*pas*i),avant=L.at(-1)?.kg??r1(p.kg0);if(mieux(kg,avant)&&Math.abs(kg-avant)>(fin?.05:.15)&&(fin||!mieux(kg,cible)))L.push({kg,t:fin&&!sur?null:e.t+i*pas*SEM})}});
+  if(!L.length)L.push({kg:cible,t:null});
+  L.forEach((n,i)=>{n.g=gagne(n.kg);n.moins=r1(Math.abs((L[i-1]?.kg??p.kg0)-n.kg));n.k=n.t?Math.max(1,Math.round((n.t-p.t0)/SEM)):(L[i-1]?.k||0)+1});
   const i=L.findIndex(n=>!n.g),c=i<0?L.length:i,cur=L[c],retard=cur?.t?Math.max(0,Math.ceil(joursAvant(cur.t)/7)):0;
-  return{L,c,cur,perte,retard,ok:cur?J.filter(x=>joursAvant(x.t)<7&&bon(x,cur.kg)).length:0}}
+  return{L,c,cur,perte,retard,...decoupe(p)}}
 const point=t=>t.replace(/\.$/,"")+"."; // « janv. » a déjà son point
-const nbGagnes=()=>niveaux()?.c||0;
+const nbGagnes=()=>niveaux()?.c||0,nomLevel=N=>N.cur?`Level ${N.c+1} sur ${N.L.length}`:"Level : carte terminée";
 const dateNiveau=(N,n,i)=>n.t?dateCourte(n.t+(i>N.c?N.retard*SEM:0)):"";
 const signe=N=>N.perte?"−":"+",sens=N=>N.perte?"ou moins":"ou plus";
 // ce qui reste à faire pour le niveau en cours
-function resteNiveau(N){const d=db.poids[0]?r1(Math.abs(db.poids[0].kg-N.cur.kg)):0,la=db.poids[0]&&(N.perte?r1(db.poids[0].kg)<=N.cur.kg:r1(db.poids[0].kg)>=N.cur.kg);
-  return N.ok?"1 pesée réussie sur 2. Encore une, un autre matin, et le niveau s'ouvre.":la?"Tu y es presque : il faut 2 matins à ce poids dans la même semaine.":`Encore ${kg1(d)} à ${N.perte?"perdre":"prendre"}.`}
-function medaille(N,i,cl=""){const n=N.L[i],fin=i===N.L.length-1,boss=!fin&&i%4===3,e=i<N.c?"gagne":i===N.c?"encours":"ferme";
-  return `<span class="medaille ${e} ${fin?"fin":boss?"boss":""} ${cl}">${fin?'<img src="logo.webp" alt="" decoding="sync">':boss?'<img src="epee.webp" alt="" decoding="sync">':e==="gagne"?ico("coche"):e==="ferme"?ico("cadenas"):`<b class="num">${i+1}</b>`}${(fin||boss)&&e!=="encours"?`<i>${ico(e==="gagne"?"coche":"cadenas")}</i>`:""}</span>`}
+function resteNiveau(N){const x=db.poids[0],d=x?r1(N.perte?x.kg-N.cur.kg:N.cur.kg-x.kg):0;
+  return d>0?`Encore ${kg1(d)} à ${N.perte?"perdre":"prendre"}.`:x?"Tu y es déjà : note ton poids un autre matin, et le niveau s'ouvre.":"Note ton poids, et le niveau s'ouvre tout seul quand tu y es."}
+/* une arme par niveau, de la plus simple à la plus puissante (images dans armes.webp, 8 par ligne).
+   Le poing est au départ, le dragon garde l'avant-dernier niveau, et la couronne est toujours le dernier. */
+const ARMES=["Poing","Gant de boxe","Poing américain","Étoile de lancer","Kunai","Hachoir","Lame courbe","Épée","Anneau à pointes","Lance","Arc","Bouclier","Gantelet","Fléau","Hache","Double pointe","Arbalète","Dague à chaîne","Revolver","Épée royale","Marteau","Lance à ronces","Pistolets","Trident","Lame à chaîne","Arc lourd","Grenade","Faux","Fusil","Tronçonneuse","Fusil de précision","Sceptre","Marteau de guerre","Poing de pierre","Canon","Épée à épines","Lames jumelles","Épée de légende","Dragon","Couronne"];
+const arme=k=>`<span class="arme" style="background-position:${r1(k%8/7*100)}% ${Math.floor(k/8)*25}%"></span>`;
+// l'arme dépend du chemin déjà fait vers le but : un niveau gagné garde la sienne, même si je change de rythme
+function armeDe(N,i){const n=N.L.length,p=db.programme;if(i===n-1)return 39;if(i===n-2)return 38;let a=0;
+  for(let k=0;k<=i;k++){const f=Math.floor(Math.abs(p.kg0-N.L[k].kg)/Math.abs(p.kg0-p.cible)*38);a=n>39?Math.min(37,Math.max(1,f)):Math.min(Math.max(f,a+1),40-n+k)}
+  return a}
+const medaille=(N,i,cl="")=>`<span class="medaille ${i<N.c?"gagne":i===N.c?"encours":"ferme"} ${i===N.L.length-1?"fin":i===N.L.length-2?"boss":""} ${cl}">${arme(armeDe(N,i))}</span>`;
 // le résumé, dans Come back et dans le programme
 function carteNiveau(){const N=niveaux();if(!N)return"";const n=N.L.length,c=Math.min(N.c,n-1),a=Math.max(0,Math.min(c-1,n-4)),l=N.L.slice(a,a+4);
-  return `<button class="carte" style="width:100%;margin-top:12px" data-a="carte"><span class="ligne"><span class="pousse"><span class="petit doux">Ma carte · ${N.cur?`niveau ${N.c+1} sur ${n}`:"terminée"}</span><br><b style="font-size:22px" class="num">${N.cur?`${kg1(N.cur.kg)} ${sens(N)}`:"Tous les niveaux sont ouverts"}</b></span><span class="doux">${ico("droite")}</span></span>
+  return `<button class="carte" style="width:100%;margin-top:12px" data-a="carte"><span class="ligne"><span class="pousse"><b style="font-size:22px">Level</b><br><span class="doux num">${N.cur?`Niveau ${N.c+1} sur ${n} · ${direRythme(db.programme,N.v)}`:"Tous les niveaux sont ouverts"}</span></span><span class="doux">${ico("droite")}</span></span>
   <span class="piste" aria-hidden="true">${l.map((x,i)=>`<span class="${a+i<N.c?"fait":""}">${medaille(N,a+i,"mini")}<span class="petit num ${a+i===N.c?"":"doux"}">${kg1(x.kg)}</span></span>`).join("")}</span>
-  ${N.cur?`<span class="doux" style="display:block;margin-top:10px">${N.cur.t&&!N.retard?`À atteindre avant le ${point(dateCourte(N.cur.t))} `:""}${resteNiveau(N)}</span>`:""}</button>`}
-PAGES.carte=()=>{const N=niveaux(),p=db.programme;if(!N)return `<div class="barre">${rond("retour","fermer-ecran","Retour")}<span class="pousse" style="text-align:center">Ma carte</span><span style="width:44px"></span></div><p class="doux" style="margin-top:20px">Crée un programme avec un poids visé, et ta carte apparaîtra ici.</p>`;
-  const n=N.L.length,H=112,haut=110,Y=i=>haut+(n-1-i)*H+(i<n-1?26:0),X=i=>i<0?50:i===n-1?50:50+30*Math.sin((i+1)*.95),total=Y(-1)+70;
+  ${N.cur?`<span class="doux" style="display:block;margin-top:10px"><b class="num" style="color:#fff">${kg1(N.cur.kg)} ${sens(N)}</b>${N.cur.t&&!N.retard?` avant le ${point(dateCourte(N.cur.t))}`:"."} ${resteNiveau(N)}</span>`:""}</button>`}
+PAGES.carte=()=>{const N=niveaux(),p=db.programme;if(!N)return `<div class="barre">${rond("retour","fermer-ecran","Retour")}<span class="pousse" style="text-align:center">Level</span><span style="width:44px"></span></div><p class="doux" style="margin-top:20px">Crée un programme avec un poids visé, et tes niveaux apparaîtront ici.</p>`;
+  const n=N.L.length,H=122,haut=118,Y=i=>haut+(n-1-i)*H+(i<n-1?26:0),X=i=>i<0?50:i===n-1?50:50+28*Math.sin((i+1)*.95),total=Y(-1)+70;
   const trait=(a,b)=>{let d=`M${X(a)} ${Y(a)}`;for(let i=a+1;i<=b;i++){const m=(Y(i-1)+Y(i))/2;d+=`C${X(i-1)} ${m} ${X(i)} ${m} ${X(i)} ${Y(i)}`}return d},ici=Math.min(N.c,n-1);
   const zones=etapesProg(p,finPrevue(p)||N.L.at(-1).k).slice(0,-1).map(([a,,t])=>[N.L.findIndex(x=>x.k>=a),t]).filter(([i],k,l)=>i>=0&&l.findIndex(y=>y[0]===i)===k);
-  return `<div class="barre">${rond("retour","fermer-ecran","Retour")}<span class="pousse" style="text-align:center">${N.cur?`Niveau ${N.c+1} sur ${n}`:"Carte terminée"}</span><span style="width:44px"></span></div>
+  return `<div class="barre">${rond("retour","fermer-ecran","Retour")}<span class="pousse" style="text-align:center;line-height:1.25">${nomLevel(N)}<br><span class="petit doux num">${direRythme(p,N.v)}</span></span>${rond("reglage","rythme","Changer mon rythme")}</div>
   <div class="monde" style="height:${total}px"><svg viewBox="0 0 100 ${total}" preserveAspectRatio="none" aria-hidden="true"><path class="bord" d="${trait(-1,n-1)}"/><path class="loin" d="${trait(ici,n-1)}"/><path class="lueur" d="${trait(-1,ici)}"/><path class="fait" d="${trait(-1,ici)}"/></svg>
   ${zones.map(([i,t])=>`<span class="zone" style="top:${Y(i)+H/2}px">${t}</span>`).join("")}
   ${N.L.map((x,i)=>{const g=X(i)>50,e=i<N.c?"débloqué":i===N.c?"en cours":"verrouillé",fin=i===n-1;
-    return `<button class="niveau" style="top:${Y(i)}px;left:${X(i)}%" data-a="niveau" data-v="${i}" ${i===N.c?'id="ici" aria-current="step"':""} aria-label="Niveau ${i+1}, ${kg1(x.kg)}, ${e}">${i===N.c?'<img class="moi" src="tete.webp" width="46" height="46" alt="" decoding="sync">':""}${medaille(N,i)}<span class="note ${fin?"dessus":g?"gauche":"droite"} ${i>N.c?"doux":""}"><b class="num">${kg1(x.kg)}</b>${fin?"":`<span class="petit doux">${x.g?"le "+dateCourte(x.g):i===N.c&&N.retard?"à ton rythme":x.t?(i===N.c?"avant le ":"vers le ")+dateNiveau(N,x,i):""}</span>`}</span></button>`}).join("")}
-  <span class="depart" style="top:${Y(-1)}px"><b class="num">${kg1(p.kg0)}</b><span class="petit doux">Départ, le ${dateCourte(p.t0)}</span></span></div>
-  <div class="carte" style="margin-top:8px"><h3>Comment ouvrir un niveau</h3><p class="doux" style="margin-top:6px">Pèse-toi le matin, à jeun, après les toilettes. Quand tu es au poids du niveau ${sens(N)}, <b>2 matins dans la même semaine</b>, il s'ouvre et reste ouvert. Une seule pesée ne suffit pas : le poids bouge tout seul d'un jour à l'autre.</p><p class="doux" style="margin-top:10px">${N.perte?"Ne saute pas de repas et ne te prive pas d'eau pour gagner un niveau : ce poids-là revient dès le lendemain. ":""}En retard ? Ce n'est pas grave, le niveau t'attend.</p></div>`};
+    return `<button class="niveau" style="top:${Y(i)}px;left:${X(i)}%" data-a="niveau" data-v="${i}" ${i===N.c?'id="ici" aria-current="step"':""} aria-label="Niveau ${i+1}, ${ARMES[armeDe(N,i)]}, ${kg1(x.kg)}, ${e}">${i===N.c?'<img class="moi" src="tete.webp" width="44" height="44" alt="" decoding="sync">':""}${medaille(N,i)}<span class="note ${fin?"dessus":g?"gauche":"droite"} ${i>N.c?"doux":""}"><b class="num">${kg1(x.kg)}</b>${fin?"":`<span class="petit doux">${x.g?"le "+dateCourte(x.g):i===N.c&&N.retard?"à ton rythme":x.t?(i===N.c?"avant le ":"vers le ")+dateNiveau(N,x,i):""}</span>`}</span></button>`}).join("")}
+  <span class="depart" style="top:${Y(-1)}px">${arme(0)}<span><b class="num">${kg1(p.kg0)}</b><span class="petit doux">Départ, le ${dateCourte(p.t0)}</span></span></span></div>
+  <div class="carte" style="margin-top:8px"><h3>Mon rythme : ${direRythme(p,N.v)}</h3><p class="doux" style="margin-top:6px">De ${kg1(p.kg0)} à ${kg1(p.cible)}${N.L.at(-1).t?`, but vers le ${point(dateNiveau(N,N.L.at(-1),n-1))}`:"."} Si tu changes ton rythme ou ton programme, les poids et les dates changent ici aussi.</p><button class="bouton" style="margin-top:12px" data-a="rythme">Changer mon rythme</button></div>
+  <div class="carte" style="margin-top:12px"><h3>Comment ouvrir un niveau</h3><p class="doux" style="margin-top:6px">Note ton poids chaque semaine, le matin, à jeun, après les toilettes. Dès que tu es au poids du niveau ${sens(N)}, <b>il s'ouvre tout seul</b> et il reste ouvert.</p><p class="doux" style="margin-top:10px">${N.perte?"Ne saute pas de repas et ne te prive pas d'eau pour gagner un niveau : ce poids-là revient dès le lendemain. ":""}En retard ? Ce n'est pas grave, le niveau t'attend.</p><button class="bouton fort" style="margin-top:12px" data-a="poids-noter">Noter mon poids</button></div>`};
 const allerIci=()=>document.querySelector("#ici")?.scrollIntoView({block:"center"});
-function fenetreNiveau(i){const N=niveaux(),x=N.L[i],p=db.programme,n=N.L.length,e=p.etapes.at(-1),d=dateNiveau(N,x,i),delta=`${signe(N)}${kg1(x.moins)} depuis ${i?"le niveau d'avant":"le départ"}`;suite=[()=>noterPoids()];
-  feuille(`<div class="ligne">${medaille(N,i)}<span class="pousse"><span class="petit doux">Niveau ${i+1} sur ${n} · ${x.g?"débloqué":i===N.c?"en cours":"verrouillé"}</span><h2 class="num" style="font-size:26px">${kg1(x.kg)}</h2><span class="doux num">${delta}</span></span></div>
-  <p style="margin-top:16px">${x.g?`Niveau ouvert le ${point(dateCourte(x.g))} Bien joué !`:i===N.c?`${N.retard?`C'était prévu pour le ${point(dateCourte(x.t))} Pas grave : garde ton plan, le niveau t'attend.`:d?`À atteindre avant le ${point(d)}`:"Pas de date pour l'instant : elle viendra au prochain bilan."} ${resteNiveau(N)}`:`${d?`Prévu vers le ${point(d)} `:""}Ouvre d'abord le niveau ${N.c+1}.`}</p>
-  ${i===N.c?`<div class="preuves" role="img" aria-label="${N.ok} pesée réussie sur 2">${[0,1].map(k=>`<span class="${k<N.ok?"ok":""}">${ico(k<N.ok?"coche":"cadenas")}Matin ${k+1}</span>`).join("")}</div>
-  <div class="macros"><span><span class="doux petit">Calories par jour</span><br><b class="num">${nk(buts().kcal)} kcal</b></span><span><span class="doux petit">Pas par jour</span><br><b class="num">${nk(e.pas)}</b></span><span><span class="doux petit">Protéines</span><br><b class="num">${buts().p} g</b></span><span><span class="doux petit">Séances</span><br><b class="num">${nb(p.sem)} par semaine</b></span></div>`:""}
+function fenetreNiveau(i){const N=niveaux(),x=N.L[i],p=db.programme,n=N.L.length,fin=i===n-1,e=p.etapes.at(-1),d=dateNiveau(N,x,i),delta=`${signe(N)}${kg1(x.moins)} depuis ${i?"le niveau d'avant":"le départ"}`;suite=[()=>noterPoids()];
+  feuille(`<div class="ligne">${medaille(N,i)}<span class="pousse"><span class="petit doux">Niveau ${i+1} sur ${n} · ${x.g?"débloqué":i===N.c?"en cours":"verrouillé"}</span><h2 class="num" style="font-size:26px">${kg1(x.kg)}</h2><span class="doux num">${delta}</span></span></div><p style="margin-top:14px"><b>${ARMES[armeDe(N,i)]}</b> <span class="doux">· ${x.g?"arme gagnée":fin?"le boss final":"arme à gagner"}</span></p>
+  <p style="margin-top:8px">${x.g?`Niveau ouvert le ${point(dateCourte(x.g))} Bien joué !`:i===N.c?`${N.retard?`C'était prévu pour le ${point(dateCourte(x.t))} Pas grave : garde ton plan, le niveau t'attend.`:d?`À atteindre avant le ${point(d)}`:"Pas de date pour l'instant : elle viendra au prochain bilan."} ${resteNiveau(N)}`:`${d?`Prévu vers le ${point(d)} `:""}Ouvre d'abord le niveau ${N.c+1}.`}</p>
+  ${i===N.c?`<div class="macros"><span><span class="doux petit">Calories par jour</span><br><b class="num">${nk(buts().kcal)} kcal</b></span><span><span class="doux petit">Pas par jour</span><br><b class="num">${nk(e.pas)}</b></span><span><span class="doux petit">Protéines</span><br><b class="num">${buts().p} g</b></span><span><span class="doux petit">Séances</span><br><b class="num">${nb(p.sem)} par semaine</b></span></div>`:""}
   <div class="pile" style="margin-top:20px">${i===N.c?'<button class="bouton fort" data-a="suite" data-v="0">Noter mon poids</button>':""}<button class="bouton" data-a="fermer">Fermer</button></div>`)}
 function fete(avant){const N=niveaux(),c=N.c,k=c-avant,fin=!N.cur;suite=[()=>{fermer();if(ecran==="carte"){dessiner(false);allerIci()}else ACT.carte()},()=>{fermer();if(ecran!=="programme")ouvrir("programme")}];
-  feuille(`<div class="fete"><img src="${fin?"logo":"tete"}.webp" width="${fin?180:120}" height="${fin?180:120}" alt="" decoding="sync"><h1>${fin?"Tu as fini la carte !":k>1?`${k} niveaux débloqués !`:`Niveau ${c} débloqué !`}</h1><p class="doux">${fin?`Tu as atteint ${kg1(N.L.at(-1).kg)}. Maintenant, on garde ce résultat : ton programme t'attend.`:`${kg1(N.L[c-1].kg)}, c'est fait. Prochain niveau : <b class="num" style="color:#fff">${kg1(N.cur.kg)}</b>${N.cur.t&&!N.retard?`, avant le ${point(dateCourte(N.cur.t))}`:"."}`}</p></div>
+  feuille(`<div class="fete">${arme(armeDe(N,c-1))}<h1>${fin?"La couronne est à toi !":k>1?`${k} niveaux débloqués !`:`Level ${c} débloqué !`}</h1><p class="doux">${fin?`Tu as fini la carte et atteint ${kg1(N.L.at(-1).kg)}. Maintenant, on garde ce résultat : ton programme t'attend.`:`Arme gagnée : <b style="color:#fff">${ARMES[armeDe(N,c-1)]}</b>. Tu as atteint ${kg1(N.L[c-1].kg)}. Prochain niveau : <b class="num" style="color:#fff">${kg1(N.cur.kg)}</b>${N.cur.t&&!N.retard?`, avant le ${point(dateCourte(N.cur.t))}`:"."}`}</p></div>
   <div class="pile" style="margin-top:20px"><button class="bouton fort" data-a="suite" data-v="${fin?1:0}">${fin?"Voir mon programme":"Voir ma carte"}</button><button class="bouton" data-a="fermer">Continuer</button></div>`)}
+/* --- mon rythme : combien de kilos par semaine. La carte, les dates et les calories suivent --- */
+let ryt="";
+function fenetreRythme(){const p=db.programme;if(!p||p.but==="maintien")return;const perte=p.but==="perte";ryt=String(perte?r1(decoupe(p).v):Math.round(decoupe(p).v*100)/100).replace(".",",");
+  suite=[()=>{const r=lire(ryt),x=r>=.1&&r<=2&&reglerRythme(r);if(!x?.ok)return toast("Choisis un rythme entre 0,1 et 2 kg par semaine");
+    essayer(()=>{finirEcart();changerEtape(x.kcal,p.etapes.at(-1).pas,x);if(butsFixes().kcal!==x.kcal)db.reglages.but=butsA(x.kcal)},"C'est réglé : carte, dates et calories");if(ecran==="carte")allerIci()}];
+  feuille(`<h2>Mon rythme</h2><p class="doux" style="margin-top:6px">Combien de kilos veux-tu ${perte?"perdre":"prendre"} par semaine ? Ta carte, tes dates et tes calories suivent.</p>
+  <div class="puces" style="flex-wrap:wrap;overflow:visible">${(perte?[.3,.5,.7,1]:[.1,.2,.3,.4]).map(v=>`<button class="puce num" data-a="rythme-puce" data-v="${v}">${nb(v)} kg</button>`).join("")}</div>
+  <div class="ligne" style="margin-top:10px"><label class="pousse" for="ryt">Kilos par semaine</label><input class="champ num" style="width:104px;text-align:center" id="ryt" data-i="rythme" inputmode="decimal" autocomplete="off" maxlength="4" value="${ryt}"><span class="doux" style="width:34px">kg</span></div>
+  <div class="carte" style="background:var(--creux);margin-top:14px" id="rytInfo" aria-live="polite"></div>
+  <div class="pile" style="margin-top:16px"><button class="bouton fort" id="rytOk" data-a="suite" data-v="0">Régler</button><button class="bouton" data-a="fermer">Annuler</button></div>`);infoRythme()}
+function infoRythme(){const p=db.programme,perte=p.but==="perte",r=lire(ryt),ok=r>=.1&&r<=2,x=ok&&reglerRythme(r),b=$("#rytOk");
+  for(const c of document.querySelectorAll('[data-a="rythme-puce"]'))c.setAttribute("aria-pressed",+c.dataset.v===r);
+  b.disabled=!x?.ok;b.textContent=x?.ok?`Régler sur ${nb(x.r)} kg par semaine`:"Régler";
+  $("#rytInfo").innerHTML=!ok?'<p class="doux">Écris un nombre entre 0,1 et 2.</p>':!x?'<p class="doux">Tu es presque à ton poids visé : garde ton plan actuel.</p>'
+    :!x.ok?'<p class="doux">Ton but est loin avec tes pas actuels. Ajoute des pas dans ton programme, ou choisis un poids visé plus proche.</p>'
+    :`${x.trop?`<p style="margin-bottom:10px"><b>${nb(r)} kg par semaine, c'est trop rapide pour toi.</b> ${perte?"Il faudrait manger trop peu, et tu perdrais aussi du muscle":"Tu prendrais surtout du gras"}. Le maximum que je te conseille : ${nb(x.r)} kg.</p>`:""}<p>De ${kg1(x.kg)} à ${kg1(p.cible)} en <b>${pl(x.voulu,"semaine")}</b>, vers le ${point(dateCourte(Date.now()+x.voulu*SEM))}</p><p class="doux num" style="margin-top:6px">${nk(x.kcal)} kcal par jour.${x.voulu>1?` Prochains poids : ${[1,2,3].filter(i=>i<x.voulu).map(i=>nb(r1(x.kg+(perte?-1:1)*x.r*i))).join(", puis ")} kg.`:""}</p>`}
 PAGES.programme=()=>{if(bp||!db.programme){bp||remplirProg();return pageFormulaire()}
-  const p=db.programme,e=p.etapes.at(-1),B=buts(),b=bilan(),sem=Math.floor(joursAvant(p.t0)/7)+1,F=finPrevue(p),n=F||Math.max(12,sem+4),prevu=prevoir(p,Math.max(n,sem)),attendu=p.etapes.length>1&&joursAvant(e.t)<7?e.kg:prevu[sem-1].v;bilanBoutons=b.boutons.map(x=>x[1]);
+  const p=db.programme,e=p.etapes.at(-1),B=buts(),b=bilan(),sem=Math.floor(joursAvant(p.t0)/7)+1,F=finPrevue(p),n=F||Math.max(12,sem+4),prevu=planPoids(p,Math.max(n,sem)),attendu=p.but==="maintien"?0:surPlan(p,p.etapes.length-1,Math.floor(Math.max(0,joursAvant(e.t))/7)+1);bilanBoutons=b.boutons.map(x=>x[1]);
   const vrais=[...db.poids].filter(x=>midi(x.t)>midi(p.t0)).reverse().map(x=>({t:midi(x.t),v:x.kg})),fin=grasA(p,p.cible),vu=p.sexe==="h"?[10,14]:[16,22],L=journee(B);
-  const tot=i=>L.reduce((t,x)=>t+(x.a.v[i]||0)*x.g/100,0),lent=p.but!=="maintien"&&(!p.semaines||p.semaines>p.voulu);
+  const tot=i=>L.reduce((t,x)=>t+(x.a.v[i]||0)*x.g/100,0),lent=p.but!=="maintien"&&p.etapes.length<2&&(!p.semaines||p.semaines>p.voulu);
   return `<div class="barre">${rond("retour","prog-retour","Retour")}<span class="pousse" style="text-align:center">Mon programme</span>${rond("reglage","prog-modifier","Modifier mon programme")}</div>
-  <h1>${p.but==="maintien"?`Rester à ${kg1(p.cible)}`:`De ${kg1(p.kg0)} à ${kg1(p.cible)}`}</h1><p class="doux" style="margin-top:4px">${p.but==="maintien"?"Depuis le "+dateCourte(p.t0):F?`En ${pl(F,"semaine")}, vers le ${dateCourte(p.t0+F*SEM)}`:"La durée se précisera au prochain bilan"}</p>
-  ${lent?`<p class="carte" style="margin-top:14px">${p.semaines?`En ${pl(p.voulu,"semaine")}, ce serait trop rapide : tu perdrais ${p.but==="perte"?"aussi du muscle":"en qualité, avec trop de gras"}. À un rythme sûr, compte plutôt ${pl(p.semaines,"semaine")}.`:"Avec ces calories, le poids visé est très loin. Essaie d'ajouter des pas, ou choisis un poids visé plus proche."}</p>`:""}
+  <h1>${p.but==="maintien"?`Rester à ${kg1(p.cible)}`:`De ${kg1(p.kg0)} à ${kg1(p.cible)}`}</h1><p class="doux" style="margin-top:4px">${p.but==="maintien"?"Depuis le "+dateCourte(p.t0):F?`En ${pl(F,"semaine")}, vers le ${dateCourte(niveaux().L.at(-1).t)}`:"La durée se précisera au prochain bilan"}</p>${p.but==="maintien"?"":`<div class="ligne" style="margin-top:2px"><span class="pousse doux num">Rythme : ${direRythme(p,decoupe(p).v)}</span><button class="lien" data-a="rythme">Changer</button></div>`}
+  ${lent?`<p class="carte" style="margin-top:14px">${p.semaines?`En ${pl(p.voulu,"semaine")}, ce serait trop rapide : tu perdrais ${p.but==="perte"?"aussi du muscle":"en qualité, avec trop de gras"}. À un rythme sûr, compte plutôt ${pl(p.semaines,"semaine")}, soit environ ${direRythme(p,decoupe(p).v)}.`:"Avec ces calories, le poids visé est très loin. Essaie d'ajouter des pas, ou choisis un poids visé plus proche."}</p>`:""}
   <div class="carte" style="margin-top:14px"><h3>${b.titre}</h3><p class="doux" style="margin-top:6px">${b.texte}</p>${b.boutons.length?`<div class="pile" style="margin-top:14px">${b.boutons.map((x,i)=>`<button class="bouton ${x[2]||""}" data-a="bilan" data-v="${i}">${x[0]}</button>`).join("")}</div>`:""}</div>
   ${carteNiveau()}${conseils()}
   <div class="section"><h2>Chaque jour</h2><button class="lien" data-a="buts">Changer</button></div>
   <div class="carte"><b class="num" style="font-size:30px">${nk(B.kcal)}</b> <span class="doux">kcal</span><span class="macros">${MACROS.map(([m,,c])=>`<span><span class="doux petit">${m}</span><br><b class="num">${B[c]} g</b></span>`).join("")}<span><span class="doux petit">Pas</span><br><b class="num">${nk(e.pas)}</b></span><span><span class="doux petit">Séances</span><br><b class="num">${nb(p.sem)} par semaine</b></span></span><p class="petit doux" style="margin-top:14px">${finEcart()||"Fuel utilise les mêmes chiffres."}</p></div>
   <div class="section"><h2>Mon poids</h2><button class="lien" data-a="poids-noter">Noter</button></div>
-  ${graphe("prog",[{t:midi(p.t0),v:p.kg0},...vrais],{titre:"Mon poids et le poids attendu",unite:"kg",per:"tout",P:{tout:["",0]},prevu})}<p class="petit doux" style="margin-top:8px">En pointillé : le poids attendu.${p.but==="maintien"?"":` Cette semaine : ${kg1(attendu)}.`}</p>
+  ${graphe("prog",[{t:midi(p.t0),v:p.kg0},...vrais],{titre:"Mon poids et le poids attendu",unite:"kg",per:"tout",P:{tout:["",0]},prevu})}<p class="petit doux" style="margin-top:8px">En pointillé : ${p.but==="maintien"?"le poids attendu.":`ton plan. Cette semaine, vise ${kg1(attendu)}.`}</p>
   ${p.gras&&p.but==="perte"?`<p class="petit doux" style="margin-top:8px">À ${kg1(p.cible)}, tu serais vers ${Math.max(3,Math.round(fin))} % de gras. Les abdos se voient souvent entre ${vu[0]} et ${vu[1]} %${fin>vu[1]+.5?`, donc plutôt vers ${kg1(p.kg0-p.kg0*(p.gras-vu[1])/(80-vu[1]))} pour toi`:""}. C'est une estimation.</p>`:""}
   ${p.but==="maintien"?"":`<div class="section"><h2>Les étapes</h2></div><div class="carte liste">${etapesProg(p,n).map(([a,z,t,x])=>`<div class="record" style="align-items:flex-start;padding:12px 0"><span class="pousse"><b class="${sem>=a&&sem<=z?"bleu":""}">${t}</b>${sem>=a&&sem<=z?' <span class="petit bleu">· en ce moment</span>':""}<br><span class="petit doux">${a===z?"Semaine "+a:`Semaines ${a} à ${z}`}, du ${dateCourte(p.t0+(a-1)*SEM)} au ${dateCourte(p.t0+z*SEM-864e5)}</span><br><span class="doux">${x}</span></span></div>`).join("")}</div>`}
   ${p.coach?.repas.length?`<div class="section"><h2>La journée de mon coach</h2></div><div class="carte liste">${p.coach.repas.map(x=>`<div class="record"><span class="pousse"><b>${esc(x.moment)}</b><br><span class="doux">${esc(x.quoi)}</span></span></div>`).join("")}</div>${p.coach.kcal&&Math.abs(p.coach.kcal-B.kcal)>50?`<p class="petit doux" style="margin-top:8px">Cette journée était prévue pour ${nk(p.coach.kcal)} kcal. Ton objectif est maintenant de ${nk(B.kcal)} : demande une nouvelle journée à ton coach.</p>`:""}`:""}
@@ -1340,7 +1380,7 @@ function mesChiffres(){
   L.push(`Nous sommes le ${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}, il est ${new Date().getHours()} h.`,"");
   if(db.reglages.moi)L.push("CE QU'IL FAUT SAVOIR SUR MOI",db.reglages.moi,"");
   if(p){const e=p.etapes.at(-1),b=bilan();L.push("PROGRAMME",`But : ${BUTS[p.but].toLowerCase()}. ${p.sexe==="h"?"Homme":"Femme"}, ${p.age} ans, ${p.taille} cm${p.gras?`, ${nb(p.gras)} % de gras au départ`:""}.`,`Départ : ${kg1(p.kg0)} le ${d(p.t0)}.${p.but==="maintien"?"":` Poids visé : ${kg1(p.cible)}${finPrevue(p)?` en ${finPrevue(p)} semaines`:""}.`}`,`Séances prévues : ${nb(p.sem)} par semaine.`);
-    if(p.etapes.length>1)L.push("Changements : "+p.etapes.map(x=>`${d(x.t)} : ${nk(x.kcal)} kcal, ${nk(x.pas)} pas, ${kg1(x.kg)}`).join(" ; "));L.push(`Bilan de l'appli : ${b.titre}. ${b.texte}`);const N=niveaux();if(N?.cur)L.push(`Ma carte (un niveau par semaine) : niveau ${N.c+1} sur ${N.L.length}, ${kg1(N.cur.kg)} ${sens(N)}${N.cur.t?`, prévu pour le ${d(N.cur.t)}`:""}.`);
+    if(p.etapes.length>1)L.push("Changements : "+p.etapes.map(x=>`${d(x.t)} : ${nk(x.kcal)} kcal, ${nk(x.pas)} pas, ${kg1(x.kg)}`).join(" ; "));L.push(`Bilan de l'appli : ${b.titre}. ${b.texte}`);const N=niveaux();if(N?.cur)L.push(`Ma carte Level (un niveau par semaine, ${direRythme(p,N.v)}) : niveau ${N.c+1} sur ${N.L.length}, ${kg1(N.cur.kg)} ${sens(N)}${N.cur.t?`, prévu pour le ${d(N.cur.t)}`:""}.`);
     if(p.coach?.semaine.length)L.push(`Tes derniers conseils (${d(p.coach.t)}) : ${p.coach.semaine.join(" ; ")}`)}
   else L.push("PROGRAMME","Aucun programme pour l'instant.");
   if(db.poids.length){const S=new Map();for(const x of db.poids){const k=lundi(x.t).getTime();S.has(k)||S.set(k,[]);S.get(k).push(x.kg)}L.push("","POIDS (moyenne par semaine)",[...S].slice(0,8).reverse().map(([t,l])=>`semaine du ${d(t)} : ${kg1(moyenne(l))} (${pl(l.length,"pesée")})`).join("\n"));
@@ -1465,7 +1505,7 @@ function copier(t){ // marche aussi quand le navigateur bloque la copie moderne
 const conseils=()=>{const c=db.programme?.coach;return c?.semaine.length?`<div class="carte" style="margin-top:12px"><h3>Cette semaine</h3><ul class="astuces" style="margin:10px 0 0">${c.semaine.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${joursAvant(c.t)>7?`<p class="petit doux">Ces conseils datent du ${dateCourte(c.t)}. Demande un nouveau bilan à ton coach.</p>`:""}</div>`:""};
 
 const ACT_PROG={
-  carte:()=>{ouvrir("carte");allerIci()},niveau:d=>fenetreNiveau(+d.v),
+  carte:()=>{ouvrir("carte");allerIci()},rythme:fenetreRythme,"rythme-puce":d=>{ryt=d.v.replace(".",",");$("#ryt").value=ryt;infoRythme()},niveau:d=>fenetreNiveau(+d.v),
   programme:()=>{bp=null;ouvrir("programme")},"prog-retour":()=>{const m=bp&&db.programme;bp=null;m?dessiner(false):retour()},"prog-modifier":()=>{remplirProg();dessiner(false)},
   "prog-puce":d=>{bp[d.c]=d.v;dessiner()},"prog-ok":validerProg,"prog-genre":d=>{genre=d.v;dessiner()},bilan:d=>bilanBoutons[d.v](),
   "prog-arreter":()=>menu("Arrêter ce programme ?","Tes poids, tes repas et tes objectifs de calories restent. Tu pourras en refaire un quand tu veux.",[["Arrêter",()=>{const a=db.programme;db.programme=null;if(!sauver()){db.programme=a;return}fermer();retour()},"danger"]]),
@@ -1659,7 +1699,8 @@ document.addEventListener("input",ev=>{const t=ev.target,d=t.dataset;
   if(d.i==="aliment"){nut.q=t.value;dessinerAliments();$("#listeA").scrollTop=0}
   if(d.i==="quantite"){por.q=t.value;apports()}
   if(d.i==="but-kcal"){const k=lire(t.value);if(k){const b=butsA(k);for(const [,,c] of MACROS)$("#o-"+c).value=b[c]}infoButs()}
-  if(d.i==="prog")bp[d.c]=t.value;
+  if(d.i==="prog"){bp[d.c]=t.value;lierRythme(d.c)}
+  if(d.i==="rythme"){ryt=t.value;infoRythme()}
   if(d.i==="question"){question=t.value;if($("#envoi"))$("#envoi").textContent=texteCoach()}
   if(d.i==="recherche"){choix.q=t.value;dessinerChoix()}
   if(d.i==="nom-split"){brouillon.nom=t.value;brouillon.modifie=true}
